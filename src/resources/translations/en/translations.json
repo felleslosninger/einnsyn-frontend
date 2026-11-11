@@ -375,5 +375,17 @@
         "missingFields": "Please fill in all fields"
       }
     }
+  },
+  "calendar": {
+    "label": "Meeting calendar",
+    "viewOptions": {
+      "month": "Month",
+      "week": "Week",
+      "day": "Day",
+      "displayWeekends": "Show weekends",
+      "selectView": "Select view"
+    },
+    "weekNumber": "Week $1",
+    "moreMeetings": "$1 more meeting(s)"
   }
 }

@@ -20,6 +20,7 @@ export const ROUTES = {
   '/privacy': { nb: 'personvern', nn: 'personvern' },
   '/admin': {},
   '/bruker': {},
+  '/calendar': {},
   '/login': { nb: 'logg-inn', nn: 'logg-inn' },
   '/login/register': {
     nb: 'opprett-konto',

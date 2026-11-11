@@ -12,6 +12,8 @@ type EnhetSelectorProps = {
   active: boolean;
   activate: () => void;
   close: () => void;
+  selection?: readonly string[];
+  onCommit?: (next: string[]) => void;
 };
 
 /**
@@ -31,9 +33,17 @@ export default function EnhetSelector({
   active,
   activate,
   close,
+  selection,
+  onCommit,
 }: EnhetSelectorProps) {
   const isMobileLayout = useBreakpoint('SM');
-  const state = useEnhetSelectorState({ active, close, isMobileLayout });
+  const state = useEnhetSelectorState({
+    active,
+    close,
+    isMobileLayout,
+    selection,
+    onCommit,
+  });
 
   return (
     <div className={cn(styles.enhetSelector, className)}>

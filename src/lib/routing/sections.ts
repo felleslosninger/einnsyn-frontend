@@ -30,8 +30,8 @@ export function showsSearchResults(pathname: string): boolean {
 
 /**
  * Whether the header on this pathname carries the search field: where results
- * show, and on the case and meeting pages below an enhet, which keep the field
- * showing the search that led there.
+ * show, and on the case and meeting pages below an enhet and on the calendar,
+ * which keep the field showing the search that led there.
  *
  * This is what lets the field live in `@header/layout.tsx` as a single
  * persistent element instead of being re-mounted by each slot page.
@@ -40,6 +40,7 @@ export function showsSearchField(pathname: string): boolean {
   return !!(
     matchExactPath(pathname, '/') ||
     matchPath(pathname, '/search') ||
+    matchPath(pathname, '/calendar') ||
     matchPath(pathname, '/[enhet]')
   );
 }

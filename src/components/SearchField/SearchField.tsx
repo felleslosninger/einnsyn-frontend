@@ -1,12 +1,16 @@
 'use client';
 
 import { ArrowLeftIcon, MagnifyingGlassIcon } from '@navikt/aksel-icons';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { EinLink } from '~/components/EinLink/EinLink';
+import { useNavigation } from '~/components/NavigationProvider/NavigationProvider';
 import EnhetSelector from '~/components/SearchField/EnhetSelector';
 import useBreakpoint from '~/hooks/useBreakpoint';
 import { useTranslation } from '~/hooks/useTranslation';
+import { matchPath } from '~/lib/routing/pathname';
+import { getEnhetSelection } from '~/lib/routing/searchParams';
 import cn from '~/lib/utils/className';
+import { serializeParamList } from '~/lib/utils/paramList';
 import { EinButton } from '../EinButton/EinButton';
 import styles from './SearchField.module.scss';
 import { SearchFieldClearButton } from './SearchFieldClearButton';
@@ -106,11 +110,35 @@ export const SearchField = ({ className }: SearchFieldProps) => {
     </>
   );
 
+  // On the calendar the selector filters the calendar, not the search behind it.
+  const { optimisticPathname, optimisticSearchParams, replace } =
+    useNavigation();
+  const isCalendar = !!matchPath(optimisticPathname, '/calendar');
+  const calendarEnhet = useMemo(
+    () => getEnhetSelection(undefined, optimisticSearchParams),
+    [optimisticSearchParams],
+  );
+  const selectCalendarEnhet = useCallback(
+    (next: string[]) => {
+      const params = new URLSearchParams(optimisticSearchParams);
+      const value = serializeParamList(next);
+      if (value) {
+        params.set('enhet', value);
+      } else {
+        params.delete('enhet');
+      }
+      replace(`${optimisticPathname}?${params}`, { scroll: false });
+    },
+    [optimisticPathname, optimisticSearchParams, replace],
+  );
+
   const enhetSelector = (
     <EnhetSelector
       active={activeContainer === 'enhetSelector'}
       activate={activateEnhetSelectorContainer}
       close={deactivateContainer}
+      selection={isCalendar ? calendarEnhet : undefined}
+      onCommit={isCalendar ? selectCalendarEnhet : undefined}
     />
   );
 

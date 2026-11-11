@@ -360,5 +360,17 @@
         "missingFields": "Fyll ut alle felta"
       }
     }
+  },
+  "calendar": {
+    "label": "Møtekalender",
+    "viewOptions": {
+      "month": "Månadsvising",
+      "week": "Vekevising",
+      "day": "Dagvising",
+      "displayWeekends": "Vis helger",
+      "selectView": "Vel vising"
+    },
+    "weekNumber": "Veke $1",
+    "moreMeetings": "$1 fleire møte"
   }
 }

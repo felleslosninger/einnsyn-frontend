@@ -1,0 +1,254 @@
+@use '../../styles/mediaQueries.scss' as mq;
+
+$hairline: var(--ds-border-width-default) solid var(--ds-color-neutral-border-subtle);
+$meeting-color: var(--ds-color-support-color-3-base-primary);
+
+// Wider than the other pages: seven days need the room.
+.calendar > .content {
+  flex: 1 1 2000px;
+  max-width: 2000px;
+  width: 100%;
+  min-width: 0;
+}
+
+// The toolbar and the weekday names stay under the site header. Below the
+// global header's z-index, so its own menus can spill over.
+.sticky {
+  position: sticky;
+  top: var(--ein-header-height);
+  z-index: 3;
+  background-color: var(--ds-color-neutral-background-default);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-size-2);
+  padding-bottom: var(--ds-size-2);
+}
+
+.headerGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-size-2);
+  white-space: nowrap;
+
+  &:last-child {
+    margin-left: auto;
+  }
+}
+
+.headingPicker {
+  position: relative;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-size-1);
+}
+
+// Opens the browser's own date picker from the heading.
+.hiddenDateInput {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+// ─── Grid ─────────────────────────────────────────────────────────────────
+.weekdays,
+.weekRow {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  width: 100%;
+
+  &.noWeekends {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  &.singleColumn {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.weekdayCell {
+  padding: var(--ds-size-2);
+  border-bottom: $hairline;
+  font-size: var(--ds-body-sm-font-size);
+  font-weight: var(--ds-font-weight-medium);
+  color: var(--ds-color-neutral-text-subtle);
+}
+
+.weekRow {
+  min-height: 290px;
+}
+
+// The week and day views have no month heading to close the grid above.
+.standalone {
+  border-top: $hairline;
+}
+
+.dayCell {
+  display: flex;
+  flex-direction: column;
+  min-height: 290px;
+  overflow: hidden;
+  border-right: $hairline;
+  border-bottom: $hairline;
+
+  &:first-child {
+    border-left: $hairline;
+  }
+}
+
+.monthHeading {
+  padding: var(--ds-size-8) 0 var(--ds-size-3);
+  border-bottom: $hairline;
+  background-color: var(--ds-color-neutral-background-default);
+}
+
+.dateRow {
+  display: flex;
+  align-items: center;
+  // Fixed, so the day that has a badge doesn't push its meetings below the rest.
+  height: 2.25rem;
+}
+
+.dateText {
+  padding: 0 var(--ds-size-2);
+  font-size: var(--ds-body-sm-font-size);
+  color: var(--ds-color-neutral-text-subtle);
+}
+
+.today :global(.ds-badge) {
+  --dsc-badge-background: var(--ds-color-accent-base-default);
+  --dsc-badge-color: var(--ds-color-accent-base-contrast-default);
+}
+
+.meetingList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-2);
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--ds-size-1) var(--ds-size-2) var(--ds-size-3);
+
+  :global(.ds-skeleton) {
+    border-radius: var(--ds-border-radius-md);
+  }
+}
+
+// ─── Meeting card ─────────────────────────────────────────────────────────
+// A quiet card with the meeting colour on its edge, as the search results tag
+// a meeting with its dot.
+.card,
+.cardExpanded {
+  display: block;
+  min-width: 0;
+  border: $hairline;
+  border-left: 3px solid $meeting-color;
+  border-radius: var(--ds-border-radius-md);
+  background-color: var(--ds-color-neutral-background-default);
+  color: inherit;
+  font-size: var(--ds-body-xs-font-size);
+  text-decoration: none;
+
+  &:hover {
+    background-color: var(--ds-color-neutral-surface-tinted);
+
+    .cardName {
+      text-decoration: underline;
+    }
+  }
+}
+
+.card {
+  padding: var(--ds-size-2) var(--ds-size-3);
+}
+
+.cardExpanded {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  gap: var(--ds-size-2);
+  padding: var(--ds-size-3) var(--ds-size-3) var(--ds-size-3) 0;
+}
+
+.cardName {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--ds-body-sm-font-size);
+  color: var(--ds-color-neutral-text-default);
+}
+
+.cardParent {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ds-color-neutral-text-subtle);
+}
+
+.cardTime {
+  align-self: center;
+  text-align: center;
+  font-size: var(--ds-body-sm-font-size);
+  color: var(--ds-color-neutral-text-subtle);
+}
+
+.cardBody {
+  min-width: 0;
+}
+
+.moreMeetings {
+  min-height: fit-content;
+  padding: var(--ds-size-1) var(--ds-size-2);
+  border: var(--ds-border-width-default) solid var(--ds-color-neutral-border-default);
+  border-radius: var(--ds-border-radius-md);
+  background-color: var(--ds-color-neutral-background-default);
+  color: var(--ds-color-neutral-text-default);
+  font-size: var(--ds-body-sm-font-size);
+  font-weight: var(--ds-font-weight-medium);
+
+  &:hover {
+    border-color: var(--ds-color-neutral-border-strong);
+    background-color: var(--ds-color-neutral-surface-tinted);
+  }
+}
+
+// ─── Day dialog ───────────────────────────────────────────────────────────
+.dialog {
+  width: min(650px, 100%);
+}
+
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-2);
+}
+
+// ─── Mobile ───────────────────────────────────────────────────────────────
+@include mq.small {
+  .header {
+    overflow-x: auto;
+    gap: var(--ds-size-1);
+  }
+
+  .weekdayCell {
+    padding: var(--ds-size-1);
+    font-size: 10px;
+  }
+
+  .dateText {
+    padding: var(--ds-size-1);
+    font-size: 12px;
+  }
+
+  .meetingList {
+    padding: 2px;
+    padding-top: 0;
+  }
+}

@@ -133,7 +133,9 @@ export default function Header({
   // admin tabs. Every section with search results shows the search tabs (the
   // landing page hides them), so moving among those is not a change.
   const secondRowTransitionDeps = [
-    showsSearchResults(optimisticPathname) ? 'search' : section,
+    showsSearchResults(optimisticPathname) || section === 'calendar'
+      ? 'search'
+      : section,
   ];
   // Flies a frozen copy of the incoming header from the outgoing one's place to
   // its own layout. Reads nothing from render: EinTransition re-runs its current

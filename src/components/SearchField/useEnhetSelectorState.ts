@@ -32,6 +32,12 @@ export type UseEnhetSelectorStateOptions = {
   active: boolean;
   close: () => void;
   isMobileLayout: boolean;
+  /**
+   * The selection to show, and where a change goes, for a selector that is not
+   * the search field's: by default both are the search the field acts on.
+   */
+  selection?: readonly string[];
+  onCommit?: (next: string[]) => void;
 };
 
 /**
@@ -48,6 +54,8 @@ export function useEnhetSelectorState({
   active,
   close,
   isMobileLayout,
+  selection,
+  onCommit,
 }: UseEnhetSelectorStateOptions) {
   const t = useTranslation();
   const languageCode = useLanguageCode();
@@ -87,12 +95,15 @@ export function useEnhetSelectorState({
       return enhet ? getEnhetIdentifier(enhet) : value;
     };
     return normalizeParamList(
-      getEnhetSelection(
-        getPathEnhet(searchTarget.pathname),
-        searchTarget.searchParams,
+      (
+        selection ??
+        getEnhetSelection(
+          getPathEnhet(searchTarget.pathname),
+          searchTarget.searchParams,
+        )
       ).map(canonical),
     );
-  }, [enhetMap, searchTarget]);
+  }, [enhetMap, searchTarget, selection]);
   const searchHref = useSearchHref();
 
   const isBuffered = active;
@@ -115,9 +126,13 @@ export function useEnhetSelectorState({
 
   const commitToUrl = useCallback(
     (next: string[]) => {
-      navigation.replace(searchHref({ enhet: next }));
+      if (onCommit) {
+        onCommit(next);
+      } else {
+        navigation.replace(searchHref({ enhet: next }));
+      }
     },
-    [navigation, searchHref],
+    [navigation, searchHref, onCommit],
   );
 
   const setSelectedEnhetIdentifiers = useCallback(

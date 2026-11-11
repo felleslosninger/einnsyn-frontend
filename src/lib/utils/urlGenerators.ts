@@ -20,7 +20,7 @@ function identifier(reference: { slug?: string; id: string } | string): string {
     : (reference.slug ?? reference.id);
 }
 
-function enhetIdentifier(enhet: Enhet | string): string {
+function enhetIdentifier(enhet: Pick<Enhet, 'id' | 'slug'> | string): string {
   return typeof enhet === 'string' ? enhet : getEnhetIdentifier(enhet);
 }
 
@@ -68,7 +68,9 @@ export function generateJournalpostURL(
 }
 
 export function generateMoetemappeURL(
-  moetemappe: Moetemappe,
+  moetemappe: Pick<Moetemappe, 'id' | 'slug'> & {
+    utvalgObjekt: Pick<Enhet, 'id' | 'slug'> | string;
+  },
   languageCode: LanguageCode,
 ): string {
   return toLocalizedPath(

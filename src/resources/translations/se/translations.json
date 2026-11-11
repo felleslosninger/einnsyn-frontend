@@ -360,5 +360,17 @@
         "missingFields": "Deavt buot gáibáduvvon siidduid"
       }
     }
+  },
+  "calendar": {
+    "label": "Čoahkkinkaleandar",
+    "viewOptions": {
+      "month": "Mánnu",
+      "week": "Vahkku",
+      "day": "Beaivi",
+      "displayWeekends": "Čájet vahkkoloahpaid",
+      "selectView": "Vállje čájeheami"
+    },
+    "weekNumber": "Vahkku $1",
+    "moreMeetings": "$1 eanet čoahkkima"
   }
 }

@@ -1,0 +1,51 @@
+@use '../../../styles/headerRow.scss' as headerRow;
+
+.row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--ds-size-2);
+  min-width: 0;
+}
+
+// Between the tabs and the links that are not tabs.
+.divider {
+  align-self: center;
+  flex: none;
+  width: var(--ds-border-width-default);
+  height: 1.25rem;
+  margin-inline: var(--ds-size-2);
+  background-color: var(--ds-color-neutral-border-default);
+}
+
+.action {
+  @include headerRow.header-row-item;
+
+  flex: none;
+
+  &[aria-current] {
+    font-weight: var(--ds-font-weight-semibold);
+  }
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-size-2);
+  padding: var(--ds-size-1) var(--ds-size-2);
+  // The pill's padding is drawn outside the item's box, so the text sits where
+  // a tab's does.
+  margin-block: calc(-1 * var(--ds-size-1));
+  border-radius: var(--ds-border-radius-md);
+
+  // Takes up one line, as a tab's label does, whatever the icon's size.
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-block: calc((1lh - 1.25rem) / 2);
+  }
+
+  .action:hover &,
+  .action[aria-current] & {
+    background-color: var(--ds-color-neutral-surface-tinted);
+  }
+}
