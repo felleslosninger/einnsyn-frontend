@@ -2,6 +2,12 @@
   "site": {
     "settings": "Settings",
     "login": "Log in",
+    "loginRequired": {
+      "title": "You need to log in",
+      "description": "This page is only available when you are logged in.",
+      "descriptionOrganization": "This page is only available when you are logged in on behalf of an organization.",
+      "goToFrontPage": "Go to front page"
+    },
     "loggingIn": "Logging in",
     "logout": "Log out",
     "loggingOut": "Logging out",
@@ -123,20 +129,53 @@
     "saveSearchMissingLabel": "Give the search a name",
     "saveSearchLoginPrompt": "Log in to save the search."
   },
-  "routing": {
-    "root": {
-      "search": "search",
-      "about": "about",
-      "privacy": "privacy",
-      "admin": "admin",
-      "login": "login",
-      "bruker": "bruker"
+  "date": {
+    "weekdayDate": "$1 $2 $3",
+    "monthYear": "$1 $2",
+    "months": {
+      "1": "January",
+      "2": "February",
+      "3": "March",
+      "4": "April",
+      "5": "May",
+      "6": "June",
+      "7": "July",
+      "8": "August",
+      "9": "September",
+      "10": "October",
+      "11": "November",
+      "12": "December"
     },
-    "enhet": {},
-    "mappe": {
-      "saksmappe": "case",
-      "moetemappe": "meeting"
+    "monthsShort": {
+      "1": "Jan",
+      "2": "Feb",
+      "3": "Mar",
+      "4": "Apr",
+      "5": "May",
+      "6": "Jun",
+      "7": "Jul",
+      "8": "Aug",
+      "9": "Sept",
+      "10": "Oct",
+      "11": "Nov",
+      "12": "Dec"
+    },
+    "weekdays": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
     }
+  },
+  "statistics": {
+    "last12Months": "Last 12 months",
+    "documents": "documents",
+    "fulltext": "with full text",
+    "innsynskrav": "access requests",
+    "month": "Month"
   },
   "common": {
     "publishedAt": "Published",
@@ -144,6 +183,11 @@
     "recordedAt": "Recorded",
     "number": "No.",
     "andMore": "+ $1 more",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "inDays": "In $1 days",
+    "yesterday": "Yesterday",
+    "daysAgo": "$1 days ago",
     "all": "All",
     "phone": "Phone",
     "email": "Email",
@@ -200,8 +244,8 @@
     "recordType": "Type",
     "number": "Record no.",
     "partyCount": {
-      "avsender": "$1 senders: $2",
-      "mottaker": "$1 recipients: $2"
+      "avsender": "$1 senders",
+      "mottaker": "$1 recipients"
     },
     "partyCountAllSame": {
       "avsender": "$1 senders, all $2",
@@ -221,7 +265,8 @@
   },
   "moetemappe": {
     "label": "Meeting",
-    "labelPlural": "Meetings"
+    "labelPlural": "Meetings",
+    "upcoming": "Upcoming meetings"
   },
   "moetesak": {
     "label": "Meeting case",

@@ -4,7 +4,6 @@ import { getJournalpostWindow } from '~/features/entities/journalpost/journalpos
 import JournalpostList from '~/features/entities/saksmappe/JournalpostList';
 import SaksmappeHeader from '~/features/entities/saksmappe/SaksmappeHeader';
 import { getSaksmappe } from '~/features/entities/saksmappe/saksmappe.server';
-import { cachedApiClient } from '~/lib/api/api.server';
 
 /**
  * A saksmappe page: its header in the shared entity layout's sidebar, with
@@ -23,21 +22,9 @@ export default async function Saksmappe({
   activeJournalpost?: string;
   children: React.ReactNode;
 }) {
-  const apiClient = await cachedApiClient();
   const [saksmappe, journalposts] = await Promise.all([
     getSaksmappe(saksmappeId),
-    activeJournalpost
-      ? getJournalpostWindow(saksmappeId, activeJournalpost)
-      : apiClient.saksmappe.listJournalpost(saksmappeId, {
-          sortOrder: 'desc',
-          id: '',
-          saksmappeId: '',
-          expand: [
-            'skjerming',
-            'korrespondansepart',
-            'dokumentbeskrivelse.dokumentobjekt',
-          ],
-        }),
+    getJournalpostWindow(saksmappeId, activeJournalpost),
   ]);
 
   return (

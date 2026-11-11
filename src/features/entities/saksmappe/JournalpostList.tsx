@@ -22,12 +22,16 @@ import { EinScrollTrigger } from '~/components/EinScrollTrigger/EinScrollTrigger
 import { useNavigation } from '~/components/NavigationProvider/NavigationProvider';
 import JournalpostContainer from '~/features/entities/journalpost/JournalpostContainer';
 import JournalpostContainerSkeleton from '~/features/entities/journalpost/JournalpostContainerSkeleton';
-import { partyNames } from '~/features/entities/journalpost/Korrespondansepart';
+import {
+  getCounterpartType,
+  getParties,
+} from '~/features/entities/journalpost/Korrespondansepart';
+import { PartyList } from '~/features/entities/journalpost/PartyList';
 import { useInfiniteScroll } from '~/hooks/useInfiniteScroll';
 import { useLanguageCode } from '~/hooks/useLanguageCode';
 import { useScrollToExpanded } from '~/hooks/useScrollToExpanded';
 import { useTranslation } from '~/hooks/useTranslation';
-import { buildPathname, parsePathname } from '~/lib/routing/pathname';
+import { matchPath, toLocalizedPath } from '~/lib/routing/pathname';
 import cn from '~/lib/utils/className';
 import { dateFormat } from '~/lib/utils/dateFormat';
 import { skeletonLength } from '~/lib/utils/skeletonUtils';
@@ -55,6 +59,8 @@ function journalpostKind(
   if (type === 'moetebok') return 'moetebok';
   return undefined;
 }
+
+const JOURNALPOST_ROUTE = '/[enhet]/saksmappe/[saksmappe]/[journalpost]';
 
 function journalpostIdentifier(j: Journalpost): string {
   return j.slug ?? j.id;
@@ -85,13 +91,16 @@ export default function JournalpostList({
     useInfiniteScroll(journalposts);
   const vlistRef = useRef<WindowVirtualizerHandle>(null);
 
-  const currentRoute = useMemo(() => parsePathname(pathname), [pathname]);
-  const selectedJournalpostIdentifier = currentRoute?.journalpostIdentifier;
+  const selectedJournalpostIdentifier = useMemo(
+    () => matchPath(pathname, JOURNALPOST_ROUTE)?.[2],
+    [pathname],
+  );
 
   // The optimistic pathname opens the row on click, before the route resolves.
-  const optimisticJournalpostIdentifier = useMemo(() => {
-    return parsePathname(optimisticPathname)?.journalpostIdentifier;
-  }, [optimisticPathname]);
+  const optimisticJournalpostIdentifier = useMemo(
+    () => matchPath(optimisticPathname, JOURNALPOST_ROUTE)?.[2],
+    [optimisticPathname],
+  );
 
   const selectedIndex = useMemo(() => {
     if (!optimisticJournalpostIdentifier) {
@@ -102,8 +111,8 @@ export default function JournalpostList({
     );
   }, [page.items, optimisticJournalpostIdentifier]);
 
-  // The navigation target resolved from the in-memory list, so the expansion
-  // renders real metadata immediately and skeletons only the documents.
+  // The navigation target resolved from the in-memory list, which carries the
+  // detail's parties and documents, so the expansion renders at once.
   const optimisticJournalpost = useMemo(() => {
     const journalpost = page.items[selectedIndex];
     // The list leaves `saksmappe` unexpanded, and the detail shows its number.
@@ -113,23 +122,23 @@ export default function JournalpostList({
   // Every in-view link reuses the enhet and saksmappe identifiers in the URL: a
   // slug/id swap would change a route param on open/close and remount the
   // subtree, canceling the transition.
-  const { enhetIdentifier, saksmappeIdentifier } =
-    currentRoute?.saksmappeIdentifier !== undefined
-      ? currentRoute
-      : getSaksmappeRoute(saksmappe);
-  const saksmappeHref = buildPathname(
-    { enhetIdentifier, saksmappeIdentifier },
+  const [enhetIdentifier, saksmappeIdentifier] =
+    matchPath(pathname, '/[enhet]/saksmappe/[saksmappe]') ??
+    getSaksmappeRoute(saksmappe);
+  const saksmappeHref = toLocalizedPath(
     languageCode,
+    '/[enhet]/saksmappe/[saksmappe]',
+    enhetIdentifier,
+    saksmappeIdentifier,
   );
   const journalpostHref = useCallback(
     (j: Journalpost) =>
-      buildPathname(
-        {
-          enhetIdentifier,
-          saksmappeIdentifier,
-          journalpostIdentifier: journalpostIdentifier(j),
-        },
+      toLocalizedPath(
         languageCode,
+        JOURNALPOST_ROUTE,
+        enhetIdentifier,
+        saksmappeIdentifier,
+        journalpostIdentifier(j),
       ),
     [enhetIdentifier, saksmappeIdentifier, languageCode],
   );
@@ -306,12 +315,8 @@ function JournalpostListItem({
     journalpost.publisertDato;
 
   // The saksmappe's owner is the other party, so only the counterpart is named.
-  const counterpartRole =
-    kind === 'inngaaende' ? ('avsender' as const) : ('mottaker' as const);
-  const [counterpart, ...otherCounterparts] = partyNames(
-    journalpost,
-    counterpartRole,
-  );
+  const counterpartType = getCounterpartType(journalpost);
+  const counterparts = getParties(journalpost, counterpartType);
 
   return (
     <div
@@ -352,19 +357,21 @@ function JournalpostListItem({
           >
             {journalpost.offentligTittel}
           </EinLink>
-          {counterpart && (
+          {counterparts.length > 0 && (
             <div className={styles.itemKorr}>
               <span className={styles.direction}>
                 {t(
-                  counterpartRole === 'avsender'
+                  counterpartType === 'avsender'
                     ? 'journalpost.from'
                     : 'journalpost.to',
                 )}
                 :
-              </span>{' '}
-              {counterpart}
-              {otherCounterparts.length > 0 &&
-                ` ${t('common.andMore', String(otherCounterparts.length))}`}
+              </span>
+              <PartyList
+                parties={counterparts}
+                type={counterpartType}
+                interactive={false}
+              />
             </div>
           )}
           <ChevronDownIcon className={styles.chevron} aria-hidden="true" />

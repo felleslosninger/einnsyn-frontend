@@ -2,6 +2,12 @@
   "site": {
     "settings": "Innstillingar",
     "login": "Logg inn",
+    "loginRequired": {
+      "title": "Du må logge inn",
+      "description": "Denne sida er berre tilgjengeleg når du er logga inn.",
+      "descriptionOrganization": "Denne sida er berre tilgjengeleg når du er logga inn på vegner av ei verksemd.",
+      "goToFrontPage": "Gå til framsida"
+    },
     "loggingIn": "Loggar inn",
     "logout": "Logg ut",
     "loggingOut": "Loggar ut",
@@ -123,20 +129,53 @@
     "saveSearchMissingLabel": "Gi søket eit namn",
     "saveSearchLoginPrompt": "Logg inn for å lagre søket."
   },
-  "routing": {
-    "root": {
-      "search": "søk",
-      "about": "om",
-      "privacy": "personvern",
-      "admin": "admin",
-      "login": "login",
-      "bruker": "bruker"
+  "date": {
+    "weekdayDate": "$1 $2. $3",
+    "monthYear": "$1 $2",
+    "months": {
+      "1": "januar",
+      "2": "februar",
+      "3": "mars",
+      "4": "april",
+      "5": "mai",
+      "6": "juni",
+      "7": "juli",
+      "8": "august",
+      "9": "september",
+      "10": "oktober",
+      "11": "november",
+      "12": "desember"
     },
-    "enhet": {},
-    "mappe": {
-      "saksmappe": "sak",
-      "moetemappe": "moete"
+    "monthsShort": {
+      "1": "jan.",
+      "2": "feb.",
+      "3": "mars",
+      "4": "apr.",
+      "5": "mai",
+      "6": "juni",
+      "7": "juli",
+      "8": "aug.",
+      "9": "sep.",
+      "10": "okt.",
+      "11": "nov.",
+      "12": "des."
+    },
+    "weekdays": {
+      "1": "måndag",
+      "2": "tysdag",
+      "3": "onsdag",
+      "4": "torsdag",
+      "5": "fredag",
+      "6": "laurdag",
+      "7": "søndag"
     }
+  },
+  "statistics": {
+    "last12Months": "Siste 12 månader",
+    "documents": "dokument",
+    "fulltext": "med fulltekst",
+    "innsynskrav": "innsynskrav",
+    "month": "Månad"
   },
   "common": {
     "publishedAt": "Publisert",
@@ -144,6 +183,11 @@
     "recordedAt": "Journalført",
     "number": "Nr",
     "andMore": "+ $1 fleire",
+    "today": "I dag",
+    "tomorrow": "I morgon",
+    "inDays": "Om $1 dagar",
+    "yesterday": "I går",
+    "daysAgo": "For $1 dagar sidan",
     "all": "Alle",
     "phone": "Telefon",
     "email": "E-post",
@@ -200,8 +244,8 @@
     "recordType": "Type",
     "number": "Journalpostnr.",
     "partyCount": {
-      "avsender": "$1 avsendarar: $2",
-      "mottaker": "$1 mottakarar: $2"
+      "avsender": "$1 avsendarar",
+      "mottaker": "$1 mottakarar"
     },
     "partyCountAllSame": {
       "avsender": "$1 avsendarar, alle $2",
@@ -221,7 +265,8 @@
   },
   "moetemappe": {
     "label": "Møte",
-    "labelPlural": "Møte"
+    "labelPlural": "Møte",
+    "upcoming": "Komande møte"
   },
   "moetesak": {
     "label": "Møtesak",

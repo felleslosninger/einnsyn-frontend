@@ -52,7 +52,7 @@ export const getName = (
  *
  * Not interchangeable with `enhet.id` at the API boundary: the cursor params
  * (`startingAfter`/`endingBefore`) silently misbehave when given a slug. Pass
- * `enhet.id` there, never this. For a link target, use `buildPathname`.
+ * `enhet.id` there, never this. For a link target, use `toLocalizedPath`.
  */
 export const getEnhetIdentifier = (enhet: Pick<Enhet, 'id' | 'slug'>) => {
   return enhet.slug || enhet.id;
@@ -129,6 +129,27 @@ function getEnhetParentFromMap<T extends TrimmedEnhet>(
     return undefined;
   }
   return enhetsById.get(parentId);
+}
+
+/**
+ * `enhet` with its parent ids resolved through `enhetsById`, as the expanded
+ * chain {@link getAncestors} walks. The chain ends where the map does.
+ */
+export function withParentChain<T extends TrimmedEnhet>(
+  enhet: T,
+  enhetsById: ReadonlyMap<string, TrimmedEnhet>,
+): T {
+  // Also ends a parent cycle.
+  const seen = new Set<string>();
+  // Linked on copies, so the map's entries keep their parent ids.
+  const link = <E extends TrimmedEnhet>(current: E): E => {
+    seen.add(current.id);
+    const parent = getEnhetParentFromMap(current, enhetsById);
+    return parent && !seen.has(parent.id)
+      ? { ...current, parent: link(parent) }
+      : current;
+  };
+  return link(enhet);
 }
 
 /**
