@@ -26,9 +26,6 @@ export default function AboutPage() {
       <div className="container">
         <div className={styles.content}>
           <section className={styles.section}>
-            <Heading level={1} data-size="lg">
-              Om eInnsyn
-            </Heading>
             <Paragraph data-size="lg">
               I eInnsyn kan du søke i dokument frå offentlege verksemder og be
               om å få sjå dei. Tenesta er gratis og open for alle.
