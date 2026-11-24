@@ -1,0 +1,27 @@
+@use '../../styles/effects.scss' as fx;
+
+.title {
+  display: flex;
+  align-items: center;
+  min-height: var(--header-primary-row-height);
+  margin: var(--header-primary-row-offset) 0 0;
+  padding-block-end: var(--ds-size-4);
+  color: var(--ds-color-neutral-text-default);
+  font-size: clamp(var(--ds-font-size-7), 1rem + 2.5vw, var(--ds-font-size-9));
+  font-weight: var(--ds-font-weight-regular);
+  font-feature-settings: 'cv08';
+  line-height: 1.1;
+  text-wrap: balance;
+  transition:
+    font-size 0.2s fx.$easeOut,
+    padding 0.2s fx.$easeOut;
+}
+
+// Stays as the compact header's label, at a heading's size, in step with the
+// header's collapse.
+:global(.header-scrolled) .title {
+  padding-block-end: 0;
+  font-size: var(--ds-font-size-7);
+  transition-duration: 0.4s;
+  transition-timing-function: fx.$easeInOutQuart;
+}

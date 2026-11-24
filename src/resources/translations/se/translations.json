@@ -195,7 +195,7 @@
     "daysAgo": "$1 beaivvi áigi",
     "all": "Buot",
     "phone": "Telefovdna",
-    "email": "Siidu",
+    "email": "E-boasta",
     "address": "Čujuhus",
     "noResults": "Bohtosat eai gávdnon",
     "add": "Lasit",
@@ -326,6 +326,77 @@
     "privacy": "Personsuodjalusjulggaštus",
     "accessibility": "Gievrrasvuođajulggaštus",
     "github": "eInnsyn Githubas"
+  },
+  "about": {
+    "title": "eInnsyn birra",
+    "lead": "Buresboahtin eInnsynai – ohcanbálvalus buohkaide geat ohcet dieđuid mat gullet almmolaš suorgái. Ozat go almmolaš dokumeantta? Min mihttu lea dahkan dan álkibun dutnje ja buot Norgga ássiide.",
+    "search": {
+      "title": "Ohce almmolaš poastajournálas",
+      "text": "eInnsynai almmuhuvvojit stáhtalaš, suohkanlaš ja fylkasuohkanlaš orgánaid boastajournálat, ja dieđut čoahkkimiid ja daid bargojoavkkuid birra. Geavaheaddjin sáhtát friddja ohcat čovdosis."
+    },
+    "order": {
+      "title": "Diŋgo geahčadeami",
+      "text": "Sáhtát bivdit geahčadit daid dokumeanttaid mat eai leat ollásit almmuhuvvon – nuvttá."
+    },
+    "shared": {
+      "title": "Searve geahčadančoavddus",
+      "text": "Čoavddus lea ovdánahttojuvvon searve geahčadančoavddusin stáhtii, suohkanii ja fylkasuohkanii. Dat buktá eanet rabasvuođa ja geahčadeami hálddašeamis, ja dahká álkibun geavaheddjiide gávdnat dieđuid almmolaš áššemeannudemiid birra."
+    },
+    "contact": {
+      "title": "Váldde oktavuođa miiguin",
+      "text": "Váldde oktavuođa geavaheaddjedoarjagiin jus bártidat dahje leat gažaldagat eInnsyn birra. Muitte ahte mađi dárkilet don čilget váttisvuođa dahje hástalusa, dađi álkit lea midjiide čoavdit dan.",
+      "caseQuestions": "Spørsmål om en sak, et dokument eller et innsynskrav må du rette til virksomheten som har dokumentet."
+    },
+    "organizations": {
+      "title": "Registrere iežat doaimma eInnsynai",
+      "text": "eInnsyn lea láhččojuvvon dasa ahte suohkanat ja fylkasuohkanat sáhttet váldit čovdosa atnui.",
+      "getStarted": "Geahča movt du doaibma ferte ráhkkanit boahtin dihte johtui"
+    }
+  },
+  "privacy": {
+    "title": "Personsuodjalusjulggaštus",
+    "lead": "Dát julggaštus čilge manne ja movt einnsyn.no-neahttabáiki čohkke ja meannuda persondieđuid.",
+    "email": {
+      "title": "Bare e-postadressen din",
+      "text": "Vi ber aldri om annet enn e-postadressen din, og et passord hvis du lager en brukerkonto."
+    },
+    "tracking": {
+      "title": "Ingen sporing",
+      "text": "Vi bruker ikke verktøy for statistikk eller analyse som kan spore deg. Informasjonskapsler bruker vi bare til innlogging og innstillingene dine."
+    },
+    "control": {
+      "title": "Du bestemmer",
+      "text": "Du kan endre e-postadressen din eller slette brukerkontoen din når du vil, på profilsiden."
+    },
+    "responsible": {
+      "title": "Hvem som er ansvarlig",
+      "text": "Digitaliseringsdirektoratet (Digdir) driver eInnsyn og er ansvarlig for opplysningene du gir oss når du bestiller innsyn eller lager en brukerkonto.",
+      "publishers": "Finner du opplysninger om deg selv i en postjournal eller et dokument, må du kontakte virksomheten som har publisert dem."
+    },
+    "order": {
+      "title": "Når du bestiller innsyn",
+      "text": "Når du bestiller innsyn, ber vi bare om e-postadressen din. Er du ikke logget inn, får du først en e-post med en lenke der du bekrefter at adressen er din.",
+      "agency": "Bestillingen går til virksomheten som har dokumentene. Virksomheten får e-postadressen din og en liste over dokumentene du har bestilt, og svarer deg på e-post."
+    },
+    "account": {
+      "title": "Når du har brukerkonto",
+      "text": "Lager du en brukerkonto, lagrer vi e-postadressen din og et passord som ingen kan lese, heller ikke vi. Vi lagrer også innsynskravene du sender mens du er logget inn, og søkene og sakene du lagrer.",
+      "email": "Det er denne e-postadressen virksomhetene svarer deg på, og dit vi sender varsler hvis du har bedt om å bli varslet om nye treff.",
+      "delete": "Du kan endre e-postadressen og passordet eller slette kontoen på profilsiden. Sletter du kontoen, sletter vi også innsynskravene, søkene og sakene dine."
+    },
+    "cookies": {
+      "title": "Diehtočoahkut",
+      "text": "Vi bruker bare informasjonskapsler som eInnsyn trenger for å virke:",
+      "login": "Innlogging – holder deg innlogget, og slettes når du logger ut eller innloggingen går ut.",
+      "settings": "Innstillinger – lagres i ett år hvis du endrer språk, fargevalg eller om du vil forbli innlogget.",
+      "noTracking": "Vi bruker ikke informasjonskapsler til statistikk, analyse eller markedsføring. Informasjonskapsler som trengs for at nettstedet skal virke, krever ikke samtykke, så vi spør deg ikke om det."
+    },
+    "rights": {
+      "title": "Rettighetene dine",
+      "text": "Du har rett til å få vite hvilke opplysninger vi har om deg, og til å få dem rettet eller slettet. Kontakt personvernombudet i Digdir. Du får svar innen 30 dager, og det koster ingenting.",
+      "complaint": "Mener du at vi behandler personopplysninger i strid med regelverket, kan du klage til Datatilsynet.",
+      "datatilsynet": "Datatilsynet"
+    }
   },
   "bruker": {
     "title": "Mu eInnsyn",

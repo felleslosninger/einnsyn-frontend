@@ -338,9 +338,80 @@
   "footer": {
     "ariaLabel": "Footer links",
     "about": "About eInnsyn",
-    "privacy": "Privacy Policy",
+    "privacy": "Privacy statement",
     "accessibility": "Accessibility Statement",
     "github": "eInnsyn on Github"
+  },
+  "about": {
+    "title": "About eInnsyn",
+    "lead": "Welcome to eInnsyn – a search service for anyone looking for information from the public sector. Are you looking for a public document? Our goal is to make it easier to find – for you and for everyone who lives in Norway.",
+    "search": {
+      "title": "Search postal journals and meetings",
+      "text": "Here you can find the postal journals of state, municipal and county bodies, along with information about meetings of political committees. You can search freely, without logging in."
+    },
+    "order": {
+      "title": "Request access",
+      "text": "If a document has not been published in full text, you can request access to it – free of charge and without creating an account. The body that holds the document processes your request and replies by email."
+    },
+    "shared": {
+      "title": "A common access solution",
+      "text": "eInnsyn is a common access solution for state, municipal and county bodies. It is meant to make public administration more open, and to make it easier to find information about public case processing."
+    },
+    "contact": {
+      "title": "Contact us",
+      "text": "Do you have a question about eInnsyn, have you found an error, or do you have a suggestion for improvement? Contact the support team at the Norwegian Digitalisation Agency (Digdir). The more you tell us about what you were trying to do and what happened, the easier it is for us to help.",
+      "caseQuestions": "Questions about a case, a document or an access request must be sent to the body that holds the document."
+    },
+    "organizations": {
+      "title": "Register your organisation in eInnsyn",
+      "text": "State bodies, municipalities and county authorities can publish their postal journals and meeting documents in eInnsyn. According to the Digitalisation Circular, most state bodies should make their postal journals available in eInnsyn, and eInnsyn is recommended for municipalities and county authorities.",
+      "getStarted": "See what your organisation needs to do to get started"
+    }
+  },
+  "privacy": {
+    "title": "Privacy statement",
+    "lead": "You can search and read in eInnsyn without logging in and without telling us anything about yourself. Here we explain what personal data we process when you request access or have a user account, and what your rights are.",
+    "email": {
+      "title": "Only your email address",
+      "text": "We never ask for anything but your email address, and a password if you create a user account."
+    },
+    "tracking": {
+      "title": "No tracking",
+      "text": "We don't use statistics or analytics tools that can track you. We only use cookies for logging in and for your settings."
+    },
+    "control": {
+      "title": "You decide",
+      "text": "You can change your email address or delete your user account whenever you like, on your profile page."
+    },
+    "responsible": {
+      "title": "Who is responsible",
+      "text": "The Norwegian Digitalisation Agency (Digdir) runs eInnsyn and is responsible for the information you give us when you request access or create a user account.",
+      "publishers": "If you find information about yourself in a record or a document, contact the organisation that published it."
+    },
+    "order": {
+      "title": "When you request access",
+      "text": "When you request access, we only ask for your email address. If you're not logged in, you first get an email with a link that confirms the address is yours.",
+      "agency": "The request goes to the organisation that holds the documents. It receives your email address and a list of the documents you requested, and replies to you by email."
+    },
+    "account": {
+      "title": "When you have a user account",
+      "text": "If you create a user account, we store your email address and a password that no one can read, not even us. We also store the access requests you send while logged in, and the searches and cases you save.",
+      "email": "This is the address organisations reply to, and where we send alerts if you have asked to be notified of new results.",
+      "delete": "You can change your email address and password or delete your account on your profile page. If you delete your account, we also delete your access requests, searches and cases."
+    },
+    "cookies": {
+      "title": "Cookies",
+      "text": "We only use the cookies eInnsyn needs to work:",
+      "login": "Login – keeps you logged in, and is deleted when you log out or your login expires.",
+      "settings": "Settings – stored for a year if you change your language, colour scheme or whether to stay logged in.",
+      "noTracking": "We don't use cookies for statistics, analytics or marketing. Cookies the site needs to work don't require consent, so we don't ask for it."
+    },
+    "rights": {
+      "title": "Your rights",
+      "text": "You have the right to know what information we hold about you, and to have it corrected or deleted. Contact Digdir's data protection officer. You will get an answer within 30 days, free of charge.",
+      "complaint": "If you believe we process personal data in breach of the rules, you can complain to the Norwegian Data Protection Authority.",
+      "datatilsynet": "The Norwegian Data Protection Authority (Datatilsynet)"
+    }
   },
   "bruker": {
     "title": "My eInnsyn",

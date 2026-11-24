@@ -10,6 +10,7 @@ import { EnhetProvider } from '~/components/EnhetProvider/EnhetProvider';
 import Logo from '~/components/Logo';
 import { useNavigation } from '~/components/NavigationProvider/NavigationProvider';
 import { SearchField } from '~/components/SearchField/SearchField';
+import useIsChanged from '~/hooks/useIsChanged';
 import { resetScrollDirection, useScrollState } from '~/hooks/useScrollState';
 import type { TrimmedEnhet } from '~/lib/enhet/enhet';
 import { resolvePath } from '~/lib/routing/pathname';
@@ -117,32 +118,48 @@ export default function Header({
     setFlowHeight(headerHeight);
   }
 
+  const isScrolled = !isHome && isScrollingDown;
   const headerClassName = cn(styles.header, {
     'section-home': isHome,
-    [styles.scrolled]: !isHome && isScrollingDown,
+    [styles.scrolled]: isScrolled,
+    // Global, so the second row's components can follow the compact header.
+    'header-scrolled': isScrolled,
     [styles.stuck]: isStuck,
   });
 
-  // Only the home <-> inner morph runs here. Every other route change leaves
-  // the header's own layout alone — the field is persistent and the second row
-  // has its own transition below — so the dependency deliberately does not
-  // include the section, which would snapshot and replace an element that would
-  // otherwise just update in place.
-  const headerTransitionDeps = [isHome ? 'home' : 'inner'];
+  // The header transitions only when its own layout changes: between the
+  // landing page and an inner page, or when the search field comes or goes.
+  // Anything else updates in place — the field is persistent and the second row
+  // has its own transition below — so the dependencies deliberately leave out
+  // the section, which would snapshot and replace an element for nothing.
+  const headerTransitionDeps = [isHome, hasSearchField];
+  // The field can only fly between two layouts that both have it; otherwise
+  // the header swaps (`.swap` in Header.module.scss). Kept until the next
+  // change.
+  const swap = useRef(false);
+  const layoutChange = useIsChanged(headerTransitionDeps, true);
+  if (layoutChange) {
+    swap.current = layoutChange.previous?.[1] !== hasSearchField;
+  }
   // The second row swaps when the row it shows does: search tabs, breadcrumb,
   // admin tabs. Every section with search results shows the search tabs (the
   // landing page hides them), so moving among those is not a change.
   const secondRowTransitionDeps = [
     showsSearchResults(optimisticPathname) ? 'search' : section,
   ];
-  // Flies a frozen copy of the incoming header from the outgoing one's place to
-  // its own layout. Reads nothing from render: EinTransition re-runs its current
-  // step whenever the events object changes.
+  // A morph flies a frozen copy of the incoming header from the outgoing one's
+  // place to its own layout. A swap is all CSS. Reads nothing from render:
+  // EinTransition re-runs its current step whenever the events object changes.
   const headerTransitionEvents = useMemo<
     EinTransitionEvents<typeof headerTransitionDeps>
   >(
     () => ({
       onInitTransition: async (snapshot) => {
+        // The snapshot is a copy of the DOM from before this change, so it
+        // still has the previous transition's marker.
+        snapshot.classList.toggle(styles.swap, swap.current);
+        if (swap.current) return;
+
         const outgoingHeader = snapshot.querySelector('header');
         const liveHeader = headerRef.current;
         if (!outgoingHeader || !liveHeader) {
@@ -282,10 +299,15 @@ export default function Header({
   return (
     <EinTransition
       dependencies={headerTransitionDeps}
+      loading={swap.current && loading}
       events={headerTransitionEvents}
+      withClassNames
     >
       <div
-        className={cn({ [styles.sticky]: !isHome })}
+        className={cn({
+          [styles.sticky]: !isHome,
+          [styles.swap]: swap.current,
+        })}
         style={
           isStuck && flowHeight !== null
             ? { height: `${flowHeight}px` }

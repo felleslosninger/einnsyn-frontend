@@ -16,6 +16,8 @@
 
 .header {
   --header-primary-row-offset: calc(var(--ds-size-1) + var(--ds-border-width-default));
+  // Resolved here, so the second row's smaller size mode doesn't shrink it.
+  --header-primary-row-height: var(--ds-size-12);
 
   >.containerWrapper>.containerPre,
   >.containerWrapper>.container,
@@ -185,10 +187,49 @@
   transition: opacity 200ms fx.$easeOut;
 }
 
+// A swap, when the search field comes or goes (Header.tsx): the header holds
+// still while its field and second row fade out, and shows its new layout with
+// the new page. The steps work as for the second row above, but here children
+// move, so the wrapper carries their duration for its step to wait out.
+$swapExitDuration: 120ms; // Within the page's fade-out (PageTransition)
+$swapEnterDuration: 200ms;
+
+.swap:global(.ein-transition-exit-transition) {
+  transition: opacity $swapExitDuration;
+
+  .searchForm,
+  .secondRow {
+    opacity: 0;
+    transition: opacity $swapExitDuration fx.$easeOutQuart;
+  }
+}
+
+// The second row's own outgoing copy may still be there; it has no place in
+// the new layout, not even as space.
+.swap:global(.ein-transition-init-enter-transition) {
+  .secondRow[inert] {
+    display: none;
+  }
+
+  .searchForm {
+    opacity: 0;
+  }
+}
+
+// After the init-enter rule, as for the second row.
+.swap:global(.ein-transition-enter-transition) {
+  transition: opacity $swapEnterDuration;
+
+  .searchForm {
+    opacity: 1;
+    transition: opacity $swapEnterDuration fx.$easeOutQuart;
+  }
+}
+
 .logoLink {
   display: inline-flex;
   align-items: center;
-  min-height: var(--ds-size-12);
+  min-height: var(--header-primary-row-height);
   margin-top: var(--header-primary-row-offset);
   padding: var(--ds-size-2) 0;
   background-color: transparent;
@@ -217,7 +258,7 @@
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  min-height: var(--ds-size-12);
+  min-height: var(--header-primary-row-height);
   margin-top: var(--header-primary-row-offset);
   gap: var(--ds-size-2);
 }
