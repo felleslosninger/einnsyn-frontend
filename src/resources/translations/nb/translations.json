@@ -354,7 +354,7 @@
       "empty": "Du har ingen lagrede søk ennå."
     },
     "accessRequestsPage": {
-      "description": "Svaret på et innsynskrav kommer på e-post fra virksomheten som behandler det. Sletter du et krav fra listen, blir det likevel behandlet.",
+      "description": "Svaret på et innsynskrav kommer på e-post fra virksomheten som behandler det. Fjerner du et krav fra listen, blir det likevel behandlet.",
       "requestedDocument": "Du ba om innsyn i",
       "remove": "Fjern",
       "sentAt": "Sendt til virksomhet",
