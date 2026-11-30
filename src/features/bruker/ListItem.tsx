@@ -34,7 +34,7 @@ export default function ListItem({
   deleteLabel?: string;
   /** Replaces the delete button's trash icon. */
   deleteIcon?: ReactNode;
-  onDelete: () => void;
+  onDelete: (moveFocus: boolean) => void;
   children: ReactNode;
 }) {
   const t = useTranslation();
@@ -77,13 +77,17 @@ export default function ListItem({
     setError(undefined);
     startDeleteTransition(async () => {
       if (await deleteBrukerItemAction(entity, id).catch(() => false)) {
-        // Keep keyboard focus in the list as this item's button disappears:
-        // on the next item, or the previous one if this was the last.
-        const neighbour =
-          itemRef.current?.nextElementSibling ??
-          itemRef.current?.previousElementSibling;
-        neighbour?.querySelector<HTMLElement>('a, button')?.focus();
-        onDelete();
+        // Keep keyboard focus in the list as this item disappears: on the
+        // next item, or the previous one if this was the last. Focus that has
+        // moved elsewhere in the meantime is left alone.
+        const hasFocus = !!itemRef.current?.contains(document.activeElement);
+        if (hasFocus) {
+          const neighbour =
+            itemRef.current?.nextElementSibling ??
+            itemRef.current?.previousElementSibling;
+          neighbour?.querySelector<HTMLElement>('a, button')?.focus();
+        }
+        onDelete(hasFocus);
       } else {
         setError(t('bruker.deleteError'));
       }

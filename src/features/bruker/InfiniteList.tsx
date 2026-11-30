@@ -26,8 +26,11 @@ export default function InfiniteList<T extends Base>({
   filter,
 }: {
   initialPage: PaginatedList<T>;
-  /** Call `onDelete` once the item is deleted, to remove it from the list. */
-  renderItem: (item: T, onDelete: () => void) => ReactNode;
+  /**
+   * Call `onDelete` once the item is deleted, to remove it from the list.
+   * `moveFocus` tells whether the item had focus.
+   */
+  renderItem: (item: T, onDelete: (moveFocus: boolean) => void) => ReactNode;
   skeleton: ReactNode;
   emptyText: string;
   filter?: (item: T) => boolean;
@@ -35,6 +38,7 @@ export default function InfiniteList<T extends Base>({
   const t = useTranslation();
   const { page, extendForward } = useInfiniteScroll(initialPage);
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
+  const [focusEmptyText, setFocusEmptyText] = useState(false);
 
   const items = page.items.filter(
     (item) => !deletedIds.includes(item.id) && (!filter || filter(item)),
@@ -44,10 +48,10 @@ export default function InfiniteList<T extends Base>({
   return (
     <>
       {isEmpty ? (
-        // Takes focus when the last item is deleted.
+        // Takes focus from the last item when it is deleted.
         <Paragraph
           tabIndex={-1}
-          ref={deletedIds.length ? focusElement : undefined}
+          ref={focusEmptyText ? focusElement : undefined}
         >
           {emptyText}
         </Paragraph>
@@ -56,9 +60,10 @@ export default function InfiniteList<T extends Base>({
           <ul className={styles.list}>
             {items.map((item) => (
               <Fragment key={item.id}>
-                {renderItem(item, () =>
-                  setDeletedIds((ids) => [...ids, item.id]),
-                )}
+                {renderItem(item, (moveFocus) => {
+                  setDeletedIds((ids) => [...ids, item.id]);
+                  setFocusEmptyText(moveFocus);
+                })}
               </Fragment>
             ))}
           </ul>
