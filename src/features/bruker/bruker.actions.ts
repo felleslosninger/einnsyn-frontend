@@ -1,5 +1,6 @@
 'use server';
 
+import { refresh } from 'next/cache';
 import { cachedApiClient } from '~/lib/api/api.server';
 import { logger } from '~/lib/utils/logger';
 
@@ -13,6 +14,7 @@ export async function setBrukerItemSubscriptionAction(
     await (entity === 'LagretSak' ? api.lagretsak : api.lagretsoek).update(id, {
       subscribe,
     });
+    refresh();
     return true;
   } catch (error) {
     logger.error(`Failed to update ${entity} subscription`, error);
@@ -32,6 +34,7 @@ export async function deleteBrukerItemAction(
       Innsynskrav: api.innsynskrav,
     };
     await resources[entity].delete(id);
+    refresh();
     return true;
   } catch (error) {
     logger.error(`Failed to delete ${entity}`, error);

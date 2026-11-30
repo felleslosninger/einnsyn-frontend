@@ -49,6 +49,7 @@ export default function InnsynskravList({
       initialPage={initialPage}
       skeleton={<InnsynskravListSkeleton />}
       emptyText={t('bruker.accessRequestsPage.empty')}
+      filter={(item) => !!item.sent}
       renderItem={(item, onDelete) => {
         const journalpost = isJournalpost(item.journalpost)
           ? item.journalpost
@@ -82,11 +83,11 @@ export default function InnsynskravList({
                 {getName(enhet, languageCode)}
               </span>
             )}
-            <span className={cn(styles.meta, styles.subtle)}>
-              {item.sent
-                ? `${t('bruker.accessRequestsPage.sentAt')} ${dateFormat(item.sent, languageCode)}`
-                : t('bruker.accessRequestsPage.notSent')}
-            </span>
+            {item.sent && (
+              <span className={cn(styles.meta, styles.subtle)}>
+                {`${t('bruker.accessRequestsPage.sentAt')} ${dateFormat(item.sent, languageCode)}`}
+              </span>
+            )}
           </ListItem>
         );
       }}
