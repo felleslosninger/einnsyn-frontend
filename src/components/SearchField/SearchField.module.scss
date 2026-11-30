@@ -1,6 +1,10 @@
 @use "../../styles/effects.scss" as fx;
 @use "../../styles/mediaQueries.scss" as mq;
 
+// The query and the submit button shrinking away, and the enhet selector
+// sliding into their place.
+$slide: 0.35s fx.$easeOut;
+
 .searchFieldContainer {
   --search-field-surface-default: var(--ds-color-neutral-surface-default);
   --search-field-inactive-surface: var(--search-field-surface-default);
@@ -179,6 +183,11 @@
     flex: 1 1 0;
     min-width: 0;
     border: none;
+    transition:
+      flex-grow $slide,
+      margin $slide,
+      opacity $slide,
+      visibility $slide;
   }
 }
 
@@ -193,7 +202,10 @@
   flex: 0 1 auto;
   min-width: calc(var(--ds-size-12) + var(--ds-size-6));
   max-width: 50%;
-  transition: min-width 0.2s fx.$easeOut;
+  transition:
+    flex-grow $slide,
+    min-width $slide,
+    max-width $slide;
   position: relative;
 
   &::before {
@@ -225,6 +237,42 @@
 
 .pillRow:not(.hasActiveContainer):not(:has(.searchInputContainer:hover)) .enhetSelectorContainer::before {
   opacity: 1;
+}
+
+// Without a query, the enhet selector takes the whole pill. The negative
+// margins take back the gaps next to what is hidden.
+.enhetOnly {
+  .searchInputContainer.searchQueryContainer {
+    flex-grow: 0;
+    margin-right: calc(-1 * var(--ds-size-1));
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .enhetSelectorContainer {
+    flex-grow: 1;
+    min-width: 0;
+    max-width: 100%;
+
+    // No other segment to be divided from.
+    &::before {
+      visibility: hidden;
+    }
+  }
+
+  .actionButtonContainer {
+    grid-template-columns: minmax(0, 0fr);
+    margin-left: calc(-1 * var(--ds-size-1));
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+
+    button {
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+  }
 }
 
 .styledInputContainer {
@@ -337,11 +385,17 @@
 }
 
 .actionButtonContainer {
-  display: flex;
-  flex-direction: row;
+  // A grid, so that its width can be animated away through the column.
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
   flex: 0 0 auto;
   margin-left: var(--ds-size-1);
+  transition:
+    grid-template-columns $slide,
+    margin $slide,
+    opacity $slide,
+    visibility $slide;
 
   button {
     min-height: var(--ds-size-12);
@@ -394,5 +448,13 @@
 @include mq.small {
   .actionButtonContainer {
     margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .searchInputContainer.searchQueryContainer,
+  .enhetSelectorContainer,
+  .actionButtonContainer {
+    transition: none;
   }
 }

@@ -32,11 +32,7 @@ export type UseEnhetSelectorStateOptions = {
   active: boolean;
   close: () => void;
   isMobileLayout: boolean;
-  /**
-   * The selection to show, and where a change goes, for a selector that is not
-   * the search field's: by default both are the search the field acts on.
-   */
-  selection?: readonly string[];
+  /** Where a change goes, if not to the search the field acts on. */
   onCommit?: (next: string[]) => void;
 };
 
@@ -54,7 +50,6 @@ export function useEnhetSelectorState({
   active,
   close,
   isMobileLayout,
-  selection,
   onCommit,
 }: UseEnhetSelectorStateOptions) {
   const t = useTranslation();
@@ -95,15 +90,12 @@ export function useEnhetSelectorState({
       return enhet ? getEnhetIdentifier(enhet) : value;
     };
     return normalizeParamList(
-      (
-        selection ??
-        getEnhetSelection(
-          getPathEnhet(searchTarget.pathname),
-          searchTarget.searchParams,
-        )
+      getEnhetSelection(
+        getPathEnhet(searchTarget.pathname),
+        searchTarget.searchParams,
       ).map(canonical),
     );
-  }, [enhetMap, searchTarget, selection]);
+  }, [enhetMap, searchTarget]);
   const searchHref = useSearchHref();
 
   const isBuffered = active;

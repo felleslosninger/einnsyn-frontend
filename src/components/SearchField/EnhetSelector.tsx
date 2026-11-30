@@ -12,7 +12,6 @@ type EnhetSelectorProps = {
   active: boolean;
   activate: () => void;
   close: () => void;
-  selection?: readonly string[];
   onCommit?: (next: string[]) => void;
 };
 
@@ -33,7 +32,6 @@ export default function EnhetSelector({
   active,
   activate,
   close,
-  selection,
   onCommit,
 }: EnhetSelectorProps) {
   const isMobileLayout = useBreakpoint('SM');
@@ -41,7 +39,6 @@ export default function EnhetSelector({
     active,
     close,
     isMobileLayout,
-    selection,
     onCommit,
   });
 

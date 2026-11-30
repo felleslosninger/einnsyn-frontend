@@ -1,14 +1,13 @@
 'use client';
 
 import { ArrowLeftIcon, MagnifyingGlassIcon } from '@navikt/aksel-icons';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { EinLink } from '~/components/EinLink/EinLink';
 import { useNavigation } from '~/components/NavigationProvider/NavigationProvider';
 import EnhetSelector from '~/components/SearchField/EnhetSelector';
 import useBreakpoint from '~/hooks/useBreakpoint';
 import { useTranslation } from '~/hooks/useTranslation';
 import { matchPath } from '~/lib/routing/pathname';
-import { getEnhetSelection } from '~/lib/routing/searchParams';
 import cn from '~/lib/utils/className';
 import { serializeParamList } from '~/lib/utils/paramList';
 import { EinButton } from '../EinButton/EinButton';
@@ -59,6 +58,12 @@ export const SearchField = ({ className }: SearchFieldProps) => {
   const handleClear = useCallback(() => {
     setSearchQuery('');
   }, [setSearchQuery]);
+
+  // The calendar is only filtered by enhet, so the enhet selector is all the
+  // field holds there.
+  const { optimisticPathname, optimisticSearchParams, replace } =
+    useNavigation();
+  const isCalendar = !!matchPath(optimisticPathname, '/calendar');
 
   const showClearButton =
     !backToSearchHref &&
@@ -111,13 +116,6 @@ export const SearchField = ({ className }: SearchFieldProps) => {
   );
 
   // On the calendar the selector filters the calendar, not the search behind it.
-  const { optimisticPathname, optimisticSearchParams, replace } =
-    useNavigation();
-  const isCalendar = !!matchPath(optimisticPathname, '/calendar');
-  const calendarEnhet = useMemo(
-    () => getEnhetSelection(undefined, optimisticSearchParams),
-    [optimisticSearchParams],
-  );
   const selectCalendarEnhet = useCallback(
     (next: string[]) => {
       const params = new URLSearchParams(optimisticSearchParams);
@@ -137,7 +135,6 @@ export const SearchField = ({ className }: SearchFieldProps) => {
       active={activeContainer === 'enhetSelector'}
       activate={activateEnhetSelectorContainer}
       close={deactivateContainer}
-      selection={isCalendar ? calendarEnhet : undefined}
       onCommit={isCalendar ? selectCalendarEnhet : undefined}
     />
   );
@@ -163,9 +160,11 @@ export const SearchField = ({ className }: SearchFieldProps) => {
 
       <div
         className={cn(styles.pillRow, {
-          [styles.hasActiveContainer]: isMobileLayout
-            ? activeContainer === 'searchQuery'
-            : activeContainer !== undefined,
+          [styles.enhetOnly]: isCalendar,
+          [styles.hasActiveContainer]:
+            isMobileLayout && !isCalendar
+              ? activeContainer === 'searchQuery'
+              : activeContainer !== undefined,
         })}
       >
         <div
@@ -175,6 +174,7 @@ export const SearchField = ({ className }: SearchFieldProps) => {
             styles.searchInputWithIcon,
             { [styles.activeContainer]: activeContainer === 'searchQuery' },
           )}
+          inert={isCalendar}
         >
           <div
             className={cn(styles.expandableInputContainer)}
@@ -184,7 +184,7 @@ export const SearchField = ({ className }: SearchFieldProps) => {
           </div>
         </div>
 
-        {!isMobileLayout && (
+        {(!isMobileLayout || isCalendar) && (
           <div
             className={cn(
               styles.enhetSelectorContainer,
@@ -203,6 +203,7 @@ export const SearchField = ({ className }: SearchFieldProps) => {
           className={cn(styles.actionButtonContainer, {
             [styles.withBorder]: !!searchQuery,
           })}
+          inert={isCalendar}
         >
           <EinButton
             variant="primary"
@@ -222,7 +223,7 @@ export const SearchField = ({ className }: SearchFieldProps) => {
         </div>
       </div>
 
-      {isMobileLayout && (
+      {isMobileLayout && !isCalendar && (
         <div className={styles.enhetSelectorMobileRow}>{enhetSelector}</div>
       )}
     </form>

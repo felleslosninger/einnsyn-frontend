@@ -12,7 +12,8 @@ import {
 } from 'react';
 import { useNavigation } from '~/components/NavigationProvider/NavigationProvider';
 import { useLanguageCode } from '~/hooks/useLanguageCode';
-import { buildSearchHref } from '~/lib/routing/searchParams';
+import { matchPath } from '~/lib/routing/pathname';
+import { buildSearchHref, getEnhetSelection } from '~/lib/routing/searchParams';
 import { showsSearchResults } from '~/lib/routing/sections';
 import {
   type SearchToken,
@@ -67,10 +68,28 @@ export function SearchFieldProvider({ children }: { children: ReactNode }) {
     navigation.searchParamsString,
   );
   const showsResults = showsSearchResults(optimisticPathname);
-  const backToSearchHref = showsResults ? undefined : searchOrigin;
+  // The calendar's enhet filter replaces the one in the remembered search, so
+  // the selection follows the user to the search tabs. The rest is kept.
+  const isCalendar = !!matchPath(optimisticPathname, '/calendar');
+  const calendarSearchHref = useMemo(() => {
+    if (!isCalendar) return undefined;
+    return buildSearchHref({
+      ...(parseSearchOrigin(searchOrigin) ?? {
+        pathname: '/search',
+        searchParams: new URLSearchParams(),
+      }),
+      languageCode,
+      updates: {
+        enhet: getEnhetSelection(undefined, optimisticSearchParams),
+      },
+    });
+  }, [isCalendar, searchOrigin, languageCode, optimisticSearchParams]);
+  // No way back on the calendar: the tabs lead to the search.
+  const backToSearchHref =
+    showsResults || isCalendar ? undefined : searchOrigin;
   const parsedSearchOrigin = useMemo(
-    () => parseSearchOrigin(searchOrigin),
-    [searchOrigin],
+    () => parseSearchOrigin(calendarSearchHref ?? searchOrigin),
+    [calendarSearchHref, searchOrigin],
   );
 
   const searchTokens = useMemo(
