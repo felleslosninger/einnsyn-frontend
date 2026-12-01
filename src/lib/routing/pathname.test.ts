@@ -268,11 +268,14 @@ describe('translatePathname', () => {
   });
 
   it('keeps everything below a root page', () => {
+    assert.equal(translatePathname('/search/a/b', 'nb'), '/s%C3%B8k/a/b');
+  });
+
+  it('respells a nested route', () => {
     assert.equal(
       translatePathname('/bruker/saved-cases', 'nb'),
-      '/bruker/saved-cases',
+      '/bruker/lagrede-saker',
     );
-    assert.equal(translatePathname('/search/a/b', 'nb'), '/s%C3%B8k/a/b');
   });
 
   it('respells a mappe and keeps its identifiers as they are', () => {
