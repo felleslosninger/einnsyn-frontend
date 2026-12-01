@@ -11,8 +11,20 @@ import { getSearchParameters, getSearchResults } from './search.server';
 
 type SearchPageProps = {
   params: Promise<{ enhet?: string }>;
-  searchParams: Promise<{ [key: string]: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
+
+// A repeated parameter (e.g. `?entity=a&entity=b`) arrives as an array, which
+// URLSearchParams would join into one comma-separated value.
+async function toURLSearchParams(
+  searchParams: SearchPageProps['searchParams'],
+) {
+  return new URLSearchParams(
+    Object.entries(await searchParams).flatMap(([key, value]) =>
+      [value ?? []].flat().map((v) => [key, v]),
+    ),
+  );
+}
 
 // One API lookup per request, shared by the metadata and the page, which both
 // 404 when it's null: the page for the status, the metadata for the title.
@@ -44,7 +56,7 @@ export async function generateSearchMetadata({
   // Only the words searched for: filters have their own controls
   const { query } = getSearchParameters(
     enhet,
-    new URLSearchParams(await searchParams),
+    await toURLSearchParams(searchParams),
   );
 
   return { title: query ? `${query} – ${scope}` : scope };
@@ -56,7 +68,9 @@ export async function SearchPage({ params, searchParams }: SearchPageProps) {
     notFound();
   }
 
-  const urlSearchParams = new URLSearchParams(await searchParams);
-  const searchResults = await getSearchResults(enhet, urlSearchParams);
+  const searchResults = await getSearchResults(
+    enhet,
+    await toURLSearchParams(searchParams),
+  );
   return <SearchResultContainer searchResults={searchResults} />;
 }
