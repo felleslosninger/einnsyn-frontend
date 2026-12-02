@@ -2,6 +2,9 @@ import ListPage from '~/features/bruker/ListPage';
 import LagretSakList, {
   LagretSakListSkeleton,
 } from '~/features/bruker/lagret-sak/LagretSakList';
+import { translatedTitleMetadata } from '~/lib/utils/translatedTitleMetadata.server';
+
+export const generateMetadata = translatedTitleMetadata('bruker.savedCases');
 
 export default function SavedCasesPage() {
   return (
