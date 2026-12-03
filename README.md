@@ -47,6 +47,9 @@ You need to have Node.js and a package manager installed on your system.
     # URL for the backend API
     API_URL=http://localhost:8080
 
+    # Optional API key, sent on requests without a logged-in user
+    API_KEY=...
+
     # Secret for encrypting cookies
     COOKIE_SECRET=...
 
