@@ -40,6 +40,14 @@
     "colorSchemeSystem": "Systemstandard"
   },
   "admin": {
+    "organization": {
+      "labelPlural": "Virksomheter",
+      "heading": "Virksomheter: $1",
+      "filter": "Filtrer på navn",
+      "noMatches": "Ingen virksomheter passer med filteret.",
+      "empty": "Virksomheten har ingen underenheter.",
+      "hidden": "Skjult"
+    },
     "apiKey": {
       "label": "API-nøkkel",
       "labelPlural": "API-nøkler",

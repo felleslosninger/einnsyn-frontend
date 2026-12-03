@@ -40,6 +40,14 @@
     "colorSchemeSystem": "Systemastandárda"
   },
   "admin": {
+    "organization": {
+      "labelPlural": "Doaimmahagat",
+      "heading": "Doaimmahagat: $1",
+      "filter": "Sille nama mielde",
+      "noMatches": "Eai gávdno doaimmahagat mat heivejit sillemii.",
+      "empty": "Doaimmahagas eai leat vuolleovttadagat.",
+      "hidden": "Čihkkon"
+    },
     "apiKey": {
       "label": "API-čoavdda",
       "labelPlural": "API-čoavdagat",

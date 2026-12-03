@@ -40,6 +40,14 @@
     "colorSchemeSystem": "System default"
   },
   "admin": {
+    "organization": {
+      "labelPlural": "Organizations",
+      "heading": "Organizations: $1",
+      "filter": "Filter by name",
+      "noMatches": "No organizations match the filter.",
+      "empty": "The organization has no sub-units.",
+      "hidden": "Hidden"
+    },
     "apiKey": {
       "label": "API key",
       "labelPlural": "API keys",

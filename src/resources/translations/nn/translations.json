@@ -40,6 +40,14 @@
     "colorSchemeSystem": "Systemstandard"
   },
   "admin": {
+    "organization": {
+      "labelPlural": "Verksemder",
+      "heading": "Verksemder: $1",
+      "filter": "Filtrer på namn",
+      "noMatches": "Ingen verksemder passar med filteret.",
+      "empty": "Verksemda har ingen undereiningar.",
+      "hidden": "Skjult"
+    },
     "apiKey": {
       "label": "API-nøkkel",
       "labelPlural": "API-nøklar",

@@ -1,0 +1,19 @@
+.filter {
+  margin: var(--ein-horizontal-spacing) 0;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.leaf {
+  padding: var(--ds-size-3) var(--ds-size-4);
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-size-2);
+}
