@@ -225,7 +225,8 @@
     "ascending": "Stigende",
     "descending": "Synkende",
     "yes": "Ja",
-    "no": "Nei"
+    "no": "Nei",
+    "videoRecording": "Videoopptak"
   },
   "breadcrumbs": {
     "label": "Brødsmulesti"
@@ -270,16 +271,32 @@
       "moeteprotokoll": "Møteprotokoll",
       "moetebok": "Møtebok",
       "ukjent": "Ukjent journalpost"
-    }
+    },
+    "notFound": "Fant ikke journalposten"
   },
   "moetemappe": {
     "label": "Møte",
     "labelPlural": "Møter",
-    "upcoming": "Kommende møter"
+    "upcoming": "Kommende møter",
+    "follow": "Følg møtet",
+    "moetedato": "Møtedato",
+    "moetested": "Møtested",
+    "documents": "Møtedokumenter"
   },
   "moetesak": {
     "label": "Møtesak",
-    "labelPlural": "Møtesaker"
+    "labelPlural": "Møtesaker",
+    "labelPluralInMeeting": "Saker i møtet",
+    "notFound": "Fant ikke møtesaken",
+    "type": {
+      "politisk": "Politisk sak",
+      "delegert": "Delegert sak",
+      "interpellasjon": "Interpellasjon",
+      "godkjenning": "Godkjenning",
+      "orientering": "Orienteringssak",
+      "referat": "Referatsak",
+      "annet": "Annet"
+    }
   },
   "searchFilters": {
     "publisertDato": "Publiseringsdato",

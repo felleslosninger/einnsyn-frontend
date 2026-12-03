@@ -225,7 +225,8 @@
     "ascending": "Ascending",
     "descending": "Descending",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "videoRecording": "Video recording"
   },
   "breadcrumbs": {
     "label": "Breadcrumb trail"
@@ -270,16 +271,32 @@
       "moeteprotokoll": "Meeting protocol",
       "moetebok": "Meeting minutes",
       "ukjent": "Unknown record"
-    }
+    },
+    "notFound": "Record not found"
   },
   "moetemappe": {
     "label": "Meeting",
     "labelPlural": "Meetings",
-    "upcoming": "Upcoming meetings"
+    "upcoming": "Upcoming meetings",
+    "follow": "Follow meeting",
+    "moetedato": "Meeting date",
+    "moetested": "Location",
+    "documents": "Meeting documents"
   },
   "moetesak": {
     "label": "Meeting case",
-    "labelPlural": "Meeting cases"
+    "labelPlural": "Meeting cases",
+    "labelPluralInMeeting": "Cases in the meeting",
+    "notFound": "Meeting case not found",
+    "type": {
+      "politisk": "Political case",
+      "delegert": "Delegated case",
+      "interpellasjon": "Interpellation",
+      "godkjenning": "Approval",
+      "orientering": "Information item",
+      "referat": "Report item",
+      "annet": "Other"
+    }
   },
   "searchFilters": {
     "publisertDato": "Publication date",

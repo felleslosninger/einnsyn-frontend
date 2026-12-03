@@ -1,3 +1,5 @@
+@use '../../styles/variables.scss' as v;
+
 // The dot's color is its `color`, whether it is a ring or filled.
 .dot {
   --ein-entity-dot-size: 11px;
@@ -17,9 +19,9 @@
 }
 
 .sak {
-  color: var(--ds-color-support-color-4-base-primary);
+  color: v.$sakColor;
 }
 
 .moete {
-  color: var(--ds-color-support-color-3-base-primary);
+  color: v.$moeteColor;
 }

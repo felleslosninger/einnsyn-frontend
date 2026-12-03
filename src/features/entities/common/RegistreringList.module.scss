@@ -6,25 +6,25 @@
 $expandDuration: 350ms;
 $railWidth: 2px;
 
-.journalpostList {
+.registreringList {
   --ein-expandable-duration: #{$expandDuration};
   // Resolved here because `[data-size]` rescales the size and font tokens, and
   // the open detail carries one.
-  --jp-node-size: var(--ds-size-10);
-  --jp-rail-gap: var(--ds-size-5);
-  --jp-row-gap: var(--ds-size-3);
-  --jp-card-padding-block: var(--ds-size-4);
-  --jp-card-padding-inline: var(--ds-size-5);
-  --jp-chevron-size: var(--ds-size-6);
-  --jp-meta-line-box: calc(var(--ds-body-xs-font-size) * var(--ds-body-short-xs-line-height));
+  --tl-node-size: var(--ds-size-10);
+  --tl-rail-gap: var(--ds-size-5);
+  --tl-row-gap: var(--ds-size-3);
+  --tl-card-padding-block: var(--ds-size-4);
+  --tl-card-padding-inline: var(--ds-size-5);
+  --tl-chevron-size: var(--ds-size-6);
+  --tl-meta-line-box: calc(var(--ds-body-xs-font-size) * var(--ds-body-short-xs-line-height));
   // The node sits level with the top of the card's content.
-  --jp-node-offset: calc(var(--ds-border-width-default) + var(--jp-card-padding-block));
-  --jp-node-center: calc(var(--jp-row-gap) / 2 + var(--jp-node-offset) + var(--jp-node-size) / 2);
+  --tl-node-offset: calc(var(--ds-border-width-default) + var(--tl-card-padding-block));
+  --tl-node-center: calc(var(--tl-row-gap) / 2 + var(--tl-node-offset) + var(--tl-node-size) / 2);
 
   @include mq.small {
-    --jp-node-size: var(--ds-size-8);
-    --jp-rail-gap: var(--ds-size-3);
-    --jp-card-padding-inline: var(--ds-size-3);
+    --tl-node-size: var(--ds-size-8);
+    --tl-rail-gap: var(--ds-size-3);
+    --tl-card-padding-inline: var(--ds-size-3);
   }
 }
 
@@ -71,10 +71,10 @@ $railWidth: 2px;
 .item {
   position: relative;
   display: grid;
-  grid-template-columns: var(--jp-node-size) minmax(0, 1fr);
-  column-gap: var(--jp-rail-gap);
+  grid-template-columns: var(--tl-node-size) minmax(0, 1fr);
+  column-gap: var(--tl-rail-gap);
   align-items: start;
-  padding-block: calc(var(--jp-row-gap) / 2);
+  padding-block: calc(var(--tl-row-gap) / 2);
   // Kept clear of the header and viewport edges when an expanded row is
   // scrolled into place, by `useScrollToExpanded` and by the browser alike.
   scroll-margin-block: var(--ds-size-4);
@@ -85,7 +85,7 @@ $railWidth: 2px;
     content: "";
     position: absolute;
     inset-block: -1px;
-    left: calc((var(--jp-node-size) - #{$railWidth}) / 2);
+    left: calc((var(--tl-node-size) - #{$railWidth}) / 2);
     width: $railWidth;
     background: var(--ds-color-neutral-border-subtle);
   }
@@ -93,12 +93,12 @@ $railWidth: 2px;
 
 // The line runs from the first node to the last, not off the ends of the list.
 .first::before {
-  top: var(--jp-node-center);
+  top: var(--tl-node-center);
 }
 
 .last::before {
   bottom: auto;
-  height: var(--jp-node-center);
+  height: var(--tl-node-center);
 }
 
 .first.last::before {
@@ -110,14 +110,14 @@ $railWidth: 2px;
   position: relative;
   display: grid;
   place-items: center;
-  width: var(--jp-node-size);
-  height: var(--jp-node-size);
-  margin-top: var(--jp-node-offset);
+  width: var(--tl-node-size);
+  height: var(--tl-node-size);
+  margin-top: var(--tl-node-offset);
   border: var(--ds-border-width-default) solid var(--ds-color-neutral-border-default);
   border-radius: var(--ds-border-radius-full);
   background: var(--ds-color-neutral-background-default);
   color: var(--ds-color-neutral-text-default);
-  font-size: calc(var(--jp-node-size) / 2);
+  font-size: calc(var(--tl-node-size) / 2);
   transition:
     background-color $expandDuration fx.$easeOut,
     border-color $expandDuration fx.$easeOut,
@@ -150,9 +150,9 @@ $railWidth: 2px;
   display: flex;
   flex-direction: column;
   gap: var(--ds-size-1);
-  padding: var(--jp-card-padding-block) var(--jp-card-padding-inline);
+  padding: var(--tl-card-padding-block) var(--tl-card-padding-inline);
   // Keeps every line clear of the chevron.
-  padding-right: calc(var(--jp-card-padding-inline) + var(--jp-chevron-size) + var(--ds-size-3));
+  padding-right: calc(var(--tl-card-padding-inline) + var(--tl-chevron-size) + var(--ds-size-3));
 }
 
 .node[data-clickdelegatefor],
@@ -163,9 +163,9 @@ $railWidth: 2px;
 // Centred on the first line.
 .chevron {
   position: absolute;
-  top: calc(var(--jp-card-padding-block) + (var(--jp-meta-line-box) - var(--jp-chevron-size)) / 2);
-  right: var(--jp-card-padding-inline);
-  font-size: var(--jp-chevron-size);
+  top: calc(var(--tl-card-padding-block) + (var(--tl-meta-line-box) - var(--tl-chevron-size)) / 2);
+  right: var(--tl-card-padding-inline);
+  font-size: var(--tl-chevron-size);
   color: var(--ds-color-neutral-text-subtle);
   transition:
     rotate $expandDuration fx.$easeOut,
@@ -207,14 +207,14 @@ $railWidth: 2px;
   }
 }
 
-.itemKorr {
+.itemFooter {
   display: flex;
   gap: var(--ds-size-1);
   font-size: var(--ds-body-xs-font-size);
   line-height: var(--ds-body-short-xs-line-height);
 }
 
-.direction {
+.footerLabel {
   flex-shrink: 0;
   color: var(--ds-color-neutral-text-subtle);
 }
@@ -232,7 +232,7 @@ $railWidth: 2px;
 // `EinExpandable` owns the open/close animation; this is the card's framing
 // of the detail, inset like the summary so the divider spans the content.
 .expansionContent {
-  margin-inline: var(--jp-card-padding-inline);
-  padding: var(--ds-size-5) 0 var(--jp-card-padding-block);
+  margin-inline: var(--tl-card-padding-inline);
+  padding: var(--ds-size-5) 0 var(--tl-card-padding-block);
   border-top: var(--ds-border-width-default) solid var(--ds-color-neutral-border-subtle);
 }

@@ -1,3 +1,5 @@
+@use '../../../styles/variables.scss' as v;
+
 .kind {
   display: inline-flex;
   align-items: center;
@@ -27,20 +29,13 @@
   color: var(--ds-color-neutral-text-subtle, inherit);
 }
 
-// One colour per entity kind. Møte and møtesak are the colours their
-// search-result dots already use, pending a decision of their own.
-.kind-saksmappe {
-  --ein-kind-color: var(--ds-color-support-color-3-base-default);
-}
-
+// The entity dots' colours.
+.kind-saksmappe,
 .kind-journalpost {
-  --ein-kind-color: var(--ds-color-support-color-4-base-primary);
+  --ein-kind-color: #{v.$sakColor};
 }
 
-.kind-moetemappe {
-  --ein-kind-color: var(--ds-color-brand2-base-primary);
-}
-
+.kind-moetemappe,
 .kind-moetesak {
-  --ein-kind-color: var(--ds-color-support-color-5-base-primary);
+  --ein-kind-color: #{v.$moeteColor};
 }

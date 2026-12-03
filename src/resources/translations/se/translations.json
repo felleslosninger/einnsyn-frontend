@@ -225,7 +225,8 @@
     "ascending": "Bajásdoallo",
     "descending": "Vuollásdoallo",
     "yes": "Jo",
-    "no": "Ii"
+    "no": "Ii",
+    "videoRecording": "Videobáddejupmi"
   },
   "breadcrumbs": {
     "label": "Láidestanbálggis"
@@ -270,16 +271,32 @@
       "moeteprotokoll": "Čoahkkinbeavdegirji",
       "moetebok": "Čoahkkingirji",
       "ukjent": "Dovdameahttun journalapoasta"
-    }
+    },
+    "notFound": "Journalapoasta ii gávdnon"
   },
   "moetemappe": {
     "label": "Čoahkkin",
     "labelPlural": "Čoahkkimat",
-    "upcoming": "Boahtte čoahkkimat"
+    "upcoming": "Boahtte čoahkkimat",
+    "follow": "Čuovo čoahkkima",
+    "moetedato": "Čoahkkinbeaivi",
+    "moetested": "Čoahkkinbáiki",
+    "documents": "Čoahkkindokumeanttat"
   },
   "moetesak": {
     "label": "Čoahkkinášši",
-    "labelPlural": "Čoahkkináššit"
+    "labelPlural": "Čoahkkináššit",
+    "labelPluralInMeeting": "Áššit čoahkkimis",
+    "notFound": "Čoahkkinášši ii gávdnon",
+    "type": {
+      "politisk": "Politihkalaš ášši",
+      "delegert": "Delegerejuvvon ášši",
+      "interpellasjon": "Interpellašuvdna",
+      "godkjenning": "Dohkkeheapmi",
+      "orientering": "Diehtojuohkinášši",
+      "referat": "Referáhttaášši",
+      "annet": "Eará"
+    }
   },
   "searchFilters": {
     "publisertDato": "Almmuhanbeassi",

@@ -67,6 +67,13 @@ export function generateJournalpostURL(
   );
 }
 
+/** The values of a moetemappe's route, as {@link toLocalizedPath} takes them. */
+export function getMoetemappeRoute(
+  moetemappe: Moetemappe,
+): [enhet: string, moetemappe: string] {
+  return [enhetIdentifier(moetemappe.utvalgObjekt), identifier(moetemappe)];
+}
+
 export function generateMoetemappeURL(
   moetemappe: Moetemappe,
   languageCode: LanguageCode,
@@ -74,8 +81,7 @@ export function generateMoetemappeURL(
   return toLocalizedPath(
     languageCode,
     '/[enhet]/moetemappe/[moetemappe]',
-    enhetIdentifier(moetemappe.utvalgObjekt),
-    identifier(moetemappe),
+    ...getMoetemappeRoute(moetemappe),
   );
 }
 

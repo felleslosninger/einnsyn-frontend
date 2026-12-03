@@ -1,5 +1,5 @@
 .content {
-  // No padding of its own: the detail is inlined into the journalpost list,
+  // No padding of its own: the detail is inlined into the registrering list,
   // whose open card frames and spaces it.
   display: flex;
   flex-direction: column;
@@ -71,6 +71,12 @@
   align-items: center;
   gap: var(--ds-size-1);
 
+  // File names often have no break opportunities.
+  span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
   svg {
     flex-shrink: 0;
     font-size: 1rem;
@@ -79,4 +85,5 @@
 
 .documentItemTitle {
   min-width: 0;
+  overflow-wrap: anywhere;
 }
