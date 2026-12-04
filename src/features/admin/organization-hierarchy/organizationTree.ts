@@ -1,8 +1,21 @@
+import type { Enhet } from '@digdir/einnsyn-sdk';
 import { getName, type TrimmedEnhetBase } from '~/lib/enhet/enhet';
 import type { LanguageCode } from '~/lib/translation/translation';
 
 export type OrganizationNode = {
-  enhet: TrimmedEnhetBase & { skjult?: boolean };
+  enhet: TrimmedEnhetBase &
+    Partial<
+      Pick<
+        Enhet,
+        | 'skjult'
+        | 'avsluttetDato'
+        | 'enhetskode'
+        | 'innsynskravEpost'
+        | 'kontaktpunktEpost'
+        | 'kontaktpunktTelefon'
+        | 'kontaktpunktAdresse'
+      >
+    >;
   children: OrganizationNode[];
 };
 

@@ -22,7 +22,16 @@ export async function getOrganizationTree(
   }
 
   return {
-    enhet: { ...toTrimmedEnhet(enhet), skjult: enhet.skjult },
+    enhet: {
+      ...toTrimmedEnhet(enhet),
+      skjult: enhet.skjult,
+      avsluttetDato: enhet.avsluttetDato,
+      enhetskode: enhet.enhetskode,
+      innsynskravEpost: enhet.innsynskravEpost,
+      kontaktpunktEpost: enhet.kontaktpunktEpost,
+      kontaktpunktTelefon: enhet.kontaktpunktTelefon,
+      kontaktpunktAdresse: enhet.kontaktpunktAdresse,
+    },
     children: await Promise.all(underenhets.map(getOrganizationTree)),
   };
 }

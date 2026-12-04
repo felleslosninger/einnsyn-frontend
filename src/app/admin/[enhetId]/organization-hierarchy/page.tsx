@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { dummyOrganizations } from '~/features/admin/organization-hierarchy/dummyOrganizations';
 import OrganizationHierarchy from '~/features/admin/organization-hierarchy/OrganizationHirerarchy';
 import { getOrganizationTree } from '~/features/admin/organization-hierarchy/organizationTree.server';
 import { cachedApiClient } from '~/lib/api/api.server';
@@ -25,6 +26,11 @@ export default async function OrganizationHierarchyPage({
       logger.warn('Failed to fetch organization tree', error);
       notFound();
     });
+
+  // TEMPORARY: remove together with `dummyOrganizations`
+  if (process.env.NODE_ENV === 'development') {
+    root.children.push(...dummyOrganizations);
+  }
 
   return <OrganizationHierarchy root={root} />;
 }
