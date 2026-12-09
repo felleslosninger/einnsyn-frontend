@@ -1,0 +1,16 @@
+// EntityKind colours its icon per entity kind, which has none for units
+.kind {
+  --ein-kind-color: var(--ds-color-accent-base-default);
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-4);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-size-2);
+}

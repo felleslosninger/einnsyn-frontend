@@ -1,0 +1,179 @@
+@use "../../../styles/mediaQueries" as mq;
+@use "../../../styles/effects" as fx;
+
+$duration: 350ms;
+
+// Mirrors the journalpost list: icon nodes on a rail, with a card per row
+.tree {
+  --org-node-size: var(--ds-size-10);
+  --org-rail-gap: var(--ds-size-5);
+  --org-row-gap: var(--ds-size-1);
+  --org-card-padding-block: var(--ds-size-3);
+  --org-card-padding-inline: var(--ds-size-5);
+  --org-indent: var(--ds-size-10);
+  --org-node-offset: calc(var(--ds-border-width-default) + var(--org-card-padding-block));
+  --org-node-center: calc(var(--org-row-gap) / 2 + var(--org-node-offset) + var(--org-node-size) / 2);
+
+  margin-top: var(--ein-horizontal-spacing);
+
+  @include mq.small {
+    --org-node-size: var(--ds-size-8);
+    --org-rail-gap: var(--ds-size-3);
+    --org-card-padding-inline: var(--ds-size-3);
+    --org-indent: var(--ds-size-6);
+  }
+}
+
+$railWidth: 2px;
+$cornerRadius: var(--ds-size-1);
+$rail: $railWidth solid var(--ds-color-neutral-border-subtle);
+$railLeft: calc((var(--org-node-size) - #{$railWidth}) / 2);
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.branch {
+  position: relative;
+}
+
+// Sub-units hang from a rail below their parent's node
+.list .list {
+  margin-left: $railLeft;
+
+  > .branch {
+    padding-left: var(--org-indent);
+
+    // The branch in to this unit's node, straight off the rail
+    &::after {
+      content: "";
+      position: absolute;
+      top: var(--org-node-center);
+      left: 0;
+      width: var(--org-indent);
+      border-top: $rail;
+    }
+
+    // The rail on to the next sibling
+    &:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      inset-block: -1px;
+      left: 0;
+      border-left: $rail;
+    }
+
+    // The rail ends at the last unit, so it turns in with a rounded corner
+    &:last-child::after {
+      box-sizing: border-box;
+      top: -1px;
+      height: calc(var(--org-node-center) + 1px + #{$railWidth});
+      border-top: 0;
+      border-left: $rail;
+      border-bottom: $rail;
+      border-bottom-left-radius: $cornerRadius;
+    }
+  }
+}
+
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--org-node-size) minmax(0, 1fr);
+  column-gap: var(--org-rail-gap);
+  align-items: start;
+  padding-block: calc(var(--org-row-gap) / 2);
+}
+
+// From a parent's node down to the rail of its sub-units
+.parent > .item::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--org-node-center) -1px;
+  left: $railLeft;
+  border-left: $rail;
+}
+
+.node {
+  // Positioned, so it paints over the line
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--org-node-size);
+  height: var(--org-node-size);
+  margin-top: var(--org-node-offset);
+  border: var(--ds-border-width-default) solid var(--ds-color-neutral-border-default);
+  border-radius: var(--ds-border-radius-full);
+  background: var(--ds-color-neutral-background-default);
+  color: var(--ds-color-neutral-text-default);
+  font-size: calc(var(--org-node-size) / 2);
+  transition:
+    background-color $duration fx.$easeOut,
+    border-color $duration fx.$easeOut,
+    color $duration fx.$easeOut;
+}
+
+.selected .node {
+  border-color: var(--ds-color-accent-base-default);
+  background: var(--ds-color-accent-base-default);
+  color: var(--ds-color-accent-base-contrast-default);
+}
+
+.card {
+  min-width: 0;
+  border: var(--ds-border-width-default) solid transparent;
+  border-radius: var(--ds-border-radius-lg);
+  transition:
+    background-color $duration fx.$easeOut,
+    border-color $duration fx.$easeOut;
+}
+
+.selected .card {
+  border-color: var(--ds-color-neutral-border-subtle);
+  background: var(--ds-color-neutral-surface-tinted);
+}
+
+.summary {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ds-size-1);
+  padding: var(--org-card-padding-block) var(--org-card-padding-inline);
+}
+
+.node[data-clickdelegatefor],
+.summary[data-clickdelegatefor] {
+  cursor: pointer;
+}
+
+.summary .title {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  line-height: var(--ds-body-short-md-line-height);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover,
+  &:global(.\:click-delegate-hover) {
+    color: var(--ds-color-neutral-text-default);
+    text-decoration: underline;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:has(:global(.\:click-delegate-hover)) {
+    border-color: var(--ds-color-neutral-border-subtle);
+  }
+}
+
+.match {
+  border-radius: var(--ds-border-radius-sm);
+  background: var(--ds-color-warning-surface-active);
+  color: inherit;
+}

@@ -1,0 +1,25 @@
+@use "../../../styles/metaSeparator" as meta;
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: var(--ds-size-1);
+  color: var(--ds-color-neutral-text-subtle);
+  font-size: var(--ds-body-xs-font-size);
+  line-height: var(--ds-body-short-xs-line-height);
+
+  @include meta.separators;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-size-2);
+}
+
+.withIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-size-1);
+}
