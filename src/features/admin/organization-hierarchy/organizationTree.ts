@@ -37,7 +37,7 @@ export function sortTree(
     );
 }
 
-/** The nodes whose name matches, and the paths leading to a match. */
+/** The nodes whose name matches, with all below them, and the paths there. */
 export function filterTree(
   nodes: OrganizationNode[],
   filter: string,
@@ -49,10 +49,10 @@ export function filterTree(
   }
 
   return nodes.flatMap((node) => {
+    if (getName(node.enhet, languageCode).toLowerCase().includes(search)) {
+      return [node];
+    }
     const children = filterTree(node.children, search, languageCode);
-    const matches = getName(node.enhet, languageCode)
-      .toLowerCase()
-      .includes(search);
-    return matches || children.length > 0 ? [{ ...node, children }] : [];
+    return children.length > 0 ? [{ ...node, children }] : [];
   });
 }

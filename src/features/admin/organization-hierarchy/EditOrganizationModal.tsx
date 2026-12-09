@@ -13,6 +13,12 @@ import {
   Spinner,
 } from '@digdir/designsystemet-react';
 import type { Enhet } from '@digdir/einnsyn-sdk';
+import {
+  EyeIcon,
+  EyeSlashIcon,
+  PlusCircleIcon,
+  TrashIcon,
+} from '@navikt/aksel-icons';
 import { useRouter } from 'next/navigation';
 import {
   startTransition,
@@ -270,6 +276,36 @@ function OrganizationForm({
           </DetailsContent>
         </Details>
       )}
+
+      {/* TODO: wire up new sub-unit, hide/show and delete */}
+      <div className={styles.actions}>
+        <EinButton type="button" variant="secondary" data-size="sm" disabled>
+          <PlusCircleIcon aria-hidden="true" focusable="false" />
+          {t('admin.organization.newSubUnit')}
+        </EinButton>
+        <EinButton type="button" variant="secondary" data-size="sm" disabled>
+          {enhet.skjult ? (
+            <EyeIcon aria-hidden="true" focusable="false" />
+          ) : (
+            <EyeSlashIcon aria-hidden="true" focusable="false" />
+          )}
+          {t(
+            enhet.skjult
+              ? 'admin.organization.show'
+              : 'admin.organization.hide',
+          )}
+        </EinButton>
+        <EinButton
+          type="button"
+          variant="secondary"
+          data-color="danger"
+          data-size="sm"
+          disabled
+        >
+          <TrashIcon aria-hidden="true" focusable="false" />
+          {t('common.delete')}
+        </EinButton>
+      </div>
 
       <div className={styles.buttons}>
         <EinButton

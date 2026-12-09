@@ -1,5 +1,4 @@
 @use "../../../styles/mediaQueries" as mq;
-@use "../../../styles/metaSeparator" as meta;
 @use "../../../styles/effects" as fx;
 
 $expandDuration: 350ms;
@@ -10,13 +9,11 @@ $expandDuration: 350ms;
 
 // Mirrors the journalpost list: icon nodes on a rail, with a card per row
 .tree {
-  --ein-expandable-duration: #{$expandDuration};
   --org-node-size: var(--ds-size-10);
   --org-rail-gap: var(--ds-size-5);
   --org-row-gap: var(--ds-size-1);
   --org-card-padding-block: var(--ds-size-3);
   --org-card-padding-inline: var(--ds-size-5);
-  --org-icon-size: var(--ds-size-6);
   --org-indent: var(--ds-size-10);
   --org-node-offset: calc(var(--ds-border-width-default) + var(--org-card-padding-block));
   --org-node-center: calc(var(--org-row-gap) / 2 + var(--org-node-offset) + var(--org-node-size) / 2);
@@ -32,82 +29,35 @@ $expandDuration: 350ms;
 }
 
 .viewSwitch {
-  margin-top: var(--ein-horizontal-spacing);
+  margin-block: var(--ein-horizontal-spacing);
 }
 
-.split {
+// The table, with the selected unit's info box to its right
+.tableLayout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 48rem) minmax(0, 24rem);
   gap: var(--ds-size-8);
   align-items: start;
+  margin-top: var(--ein-horizontal-spacing);
 
   @include mq.small-and-medium {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0;
   }
 }
 
-.panel {
+.infoBox {
   position: sticky;
   top: calc(var(--ein-header-height) + var(--ds-size-4));
-  margin-top: var(--ein-horizontal-spacing);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-4);
   padding: var(--ds-size-5);
   border: var(--ds-border-width-default) solid var(--ds-color-neutral-border-subtle);
   border-radius: var(--ds-border-radius-lg);
-  background: var(--ds-color-neutral-surface-tinted);
 
   @include mq.small-and-medium {
     position: static;
   }
-}
-
-.panelHeader {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-size-1);
-  margin-bottom: var(--ds-size-4);
-  padding-bottom: var(--ds-size-4);
-  border-bottom: var(--ds-border-width-default) solid var(--ds-color-neutral-border-subtle);
-}
-
-.path {
-  margin-top: var(--ds-size-4);
-}
-
-.path .pathButton {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  cursor: pointer;
-}
-
-.summary .drill {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ds-size-1);
-  padding: 0;
-  border: 0;
-  background: none;
-  font-family: inherit;
-  font-size: var(--ds-body-xs-font-size);
-  cursor: pointer;
-}
-
-.table {
-  margin-top: var(--ein-horizontal-spacing);
-  overflow-x: auto;
-}
-
-.tableName {
-  display: flex;
-  flex-direction: column;
-  padding-left: calc(var(--org-depth) * var(--ds-size-5));
-}
-
-.tableActions {
-  display: flex;
-  justify-content: flex-end;
 }
 
 // EntityKind colours its icon per entity kind, which has none for units
@@ -239,25 +189,11 @@ $railLeft: calc((var(--org-node-size) - #{$railWidth}) / 2);
   align-items: flex-start;
   gap: var(--ds-size-1);
   padding: var(--org-card-padding-block) var(--org-card-padding-inline);
-  // Keeps every line clear of the chevron
-  padding-right: calc(var(--org-card-padding-inline) + var(--org-icon-size) + var(--ds-size-3));
 }
 
 .node[data-clickdelegatefor],
 .summary[data-clickdelegatefor] {
   cursor: pointer;
-}
-
-.itemMeta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  row-gap: var(--ds-size-1);
-  color: var(--ds-color-neutral-text-subtle);
-  font-size: var(--ds-body-xs-font-size);
-  line-height: var(--ds-body-short-xs-line-height);
-
-  @include meta.separators;
 }
 
 .summary .itemTitle {
@@ -277,57 +213,6 @@ $railLeft: calc((var(--org-node-size) - #{$railWidth}) / 2);
   }
 }
 
-.chevron {
-  position: absolute;
-  top: calc(50% - var(--org-icon-size) / 2);
-  right: var(--org-card-padding-inline);
-  font-size: var(--org-icon-size);
-  color: var(--ds-color-neutral-text-subtle);
-  transition:
-    rotate $expandDuration fx.$easeOut,
-    color $expandDuration fx.$easeOut;
-}
-
-.selected .chevron {
-  rotate: 180deg;
-}
-
-.expansionContent {
-  margin-inline: var(--org-card-padding-inline);
-  padding-block: var(--org-card-padding-block);
-  border-top: var(--ds-border-width-default) solid var(--ds-color-neutral-border-subtle);
-}
-
-// Mirrors the fields of an opened journalpost
-.fields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-size-1);
-  margin: 0 0 var(--ds-size-6);
-  font-size: var(--ds-font-size-3, 0.875rem);
-}
-
-.field {
-  display: grid;
-  grid-template-columns: 12rem minmax(0, 1fr);
-  gap: var(--ds-size-3);
-  align-items: baseline;
-
-  @include mq.small {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-
-  dt {
-    color: var(--ds-color-neutral-text-subtle);
-  }
-
-  dd {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -337,9 +222,5 @@ $railLeft: calc((var(--org-node-size) - #{$railWidth}) / 2);
 @media (hover: hover) and (pointer: fine) {
   .card:has(:global(.\:click-delegate-hover)) {
     border-color: var(--ds-color-neutral-border-subtle);
-  }
-
-  .summary:has(:global(.\:click-delegate-hover)) .chevron {
-    color: var(--ds-color-neutral-text-default);
   }
 }

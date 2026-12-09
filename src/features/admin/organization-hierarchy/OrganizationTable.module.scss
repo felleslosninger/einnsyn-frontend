@@ -1,0 +1,106 @@
+@use "../../../styles/effects" as fx;
+
+$duration: 350ms;
+
+.table {
+  --org-table-indent: var(--ds-size-5);
+  --org-table-chevron: var(--ds-size-5);
+  --ein-expandable-duration: #{$duration};
+
+  overflow-x: auto;
+
+  @media (prefers-reduced-motion: reduce) {
+    --ein-expandable-duration: 0s;
+  }
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-size-3);
+  padding-left: calc(var(--org-depth) * var(--org-table-indent));
+}
+
+// Like a file tree: no lines between rows, only along the indentation
+.table :is(th, td) {
+  border: 0;
+}
+
+// The padding is on the content, so that a row can close all the way
+.table .row > td {
+  padding: 0;
+  cursor: pointer;
+}
+
+.table .cell {
+  position: relative;
+}
+
+// One vertical line per level, under the middle of that level's chevron
+.guides {
+  position: absolute;
+  inset-block: 0;
+  left: var(--ds-size-3);
+  display: flex;
+}
+
+.guide {
+  position: relative;
+  width: var(--org-table-indent);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--org-table-chevron) / 2);
+    border-left: var(--ds-border-width-default) solid var(--ds-color-neutral-border-subtle);
+  }
+}
+
+.content {
+  padding: var(--ds-size-2) var(--ds-size-3);
+}
+
+// Closed rows still count towards the column widths, which then stay put
+.table .expandable[inert] {
+  contain: none;
+}
+
+.chevron {
+  transition: rotate var(--ein-expandable-duration) fx.$easeOut;
+}
+
+.toggle[aria-expanded="true"] .chevron {
+  rotate: 90deg;
+}
+
+// Takes the chevron's place, so that the names line up
+.spacer,
+.toggle {
+  flex-shrink: 0;
+  width: var(--org-table-chevron);
+}
+
+.toggle,
+.select {
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.toggle > svg {
+  font-size: var(--org-table-chevron);
+}
+
+.select:hover {
+  text-decoration: underline;
+}
+
+.table .selected:not(:hover) > td {
+  background: var(--ds-color-accent-surface-tinted);
+}

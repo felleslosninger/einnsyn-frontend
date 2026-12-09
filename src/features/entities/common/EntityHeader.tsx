@@ -15,9 +15,12 @@ export type EntityMetaItem = {
  */
 export default function EntityHeader({
   title,
+  status,
   meta = [],
 }: {
   title: ReactNode;
+  /** Shown between the title and the metadata. */
+  status?: ReactNode;
   meta?: readonly EntityMetaItem[];
 }) {
   return (
@@ -25,6 +28,8 @@ export default function EntityHeader({
       <h1 className={cn('ds-heading', styles.title)} data-size="sm">
         {title}
       </h1>
+
+      {status}
 
       {meta.length > 0 && (
         <dl className={styles.meta}>

@@ -43,10 +43,22 @@ export const dummyOrganizations: OrganizationNode[] = [
   unit('Oppvekst og utdanning', 'AVDELING', [
     unit('Barnehager', 'SEKSJON', [
       unit('Solbakken barnehage', 'VIRKSOMHET'),
-      unit('Tussilago barnehage', 'VIRKSOMHET'),
+      unit('Tussilago barnehage', 'VIRKSOMHET', [
+        unit('Avdeling Småbarn', 'AVDELING', [
+          unit('Base Maurtua', 'ADMINISTRATIVENHET'),
+          unit('Base Ekornredet', 'ADMINISTRATIVENHET'),
+        ]),
+        unit('Avdeling Storbarn', 'AVDELING'),
+      ]),
     ]),
     unit('Skoler', 'SEKSJON', [
-      unit('Fjellheim skole', 'VIRKSOMHET'),
+      unit('Fjellheim skole', 'VIRKSOMHET', [
+        unit('Barnetrinnet', 'AVDELING', [
+          unit('Skolefritidsordningen', 'SEKSJON'),
+          unit('Spesialpedagogisk team', 'SEKSJON'),
+        ]),
+        unit('Mellomtrinnet', 'AVDELING'),
+      ]),
       unit('Havneby ungdomsskole', 'VIRKSOMHET'),
       unit('Nedlagt grendeskole', 'VIRKSOMHET', [], true),
     ]),
@@ -54,7 +66,18 @@ export const dummyOrganizations: OrganizationNode[] = [
   unit(
     'Samfunnsutvikling, plan, byggesak, landbruk og kommunalteknikk',
     'AVDELING',
-    [unit('Byggesak', 'SEKSJON'), unit('Vann og avløp', 'SEKSJON')],
+    [
+      unit('Byggesak', 'SEKSJON'),
+      unit('Vann og avløp', 'SEKSJON', [
+        unit('Drift og vedlikehold', 'AVDELING', [
+          unit('Renseanlegg', 'VIRKSOMHET', [
+            unit('Vaktlag renseanlegg', 'ADMINISTRATIVENHET'),
+          ]),
+          unit('Ledningsnett', 'ADMINISTRATIVENHET'),
+        ]),
+        unit('Prosjektering', 'AVDELING'),
+      ]),
+    ],
   ),
   unit('Kommunestyret', 'UTVALG'),
   unit('Formannskapet', 'UTVALG'),
