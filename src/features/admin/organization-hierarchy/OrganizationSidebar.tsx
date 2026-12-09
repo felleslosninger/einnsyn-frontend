@@ -102,35 +102,44 @@ function OrganizationActions({
 
   return (
     <div className={styles.actions}>
-      <EinButton type="button" data-size="sm" onClick={() => onEdit(enhet.id)}>
+      <EinButton
+        type="button"
+        data-size="sm"
+        fullWidth
+        onClick={() => onEdit(enhet.id)}
+      >
         <PencilIcon aria-hidden="true" focusable="false" />
         {t('common.change')}
       </EinButton>
       {/* TODO: wire up new sub-unit, hide/show and delete */}
-      <EinButton type="button" style="secondary" data-size="sm" disabled>
+      <EinButton type="button" variant="secondary" data-size="sm" fullWidth>
         <PlusCircleIcon aria-hidden="true" focusable="false" />
         {t('admin.organization.newSubUnit')}
       </EinButton>
-      <EinButton type="button" style="secondary" data-size="sm" disabled>
-        {enhet.skjult ? (
-          <EyeIcon aria-hidden="true" focusable="false" />
-        ) : (
-          <EyeSlashIcon aria-hidden="true" focusable="false" />
-        )}
-        {t(
-          enhet.skjult ? 'admin.organization.show' : 'admin.organization.hide',
-        )}
-      </EinButton>
-      <EinButton
-        type="button"
-        style="secondary"
-        data-color="danger"
-        data-size="sm"
-        disabled
-      >
-        <TrashIcon aria-hidden="true" focusable="false" />
-        {t('common.delete')}
-      </EinButton>
+      <div className={styles.pair}>
+        <EinButton type="button" variant="secondary" data-size="sm" fullWidth>
+          {enhet.skjult ? (
+            <EyeIcon aria-hidden="true" focusable="false" />
+          ) : (
+            <EyeSlashIcon aria-hidden="true" focusable="false" />
+          )}
+          {t(
+            enhet.skjult
+              ? 'admin.organization.show'
+              : 'admin.organization.hide',
+          )}
+        </EinButton>
+        <EinButton
+          type="button"
+          variant="secondary"
+          data-color="danger"
+          data-size="sm"
+          fullWidth
+        >
+          <TrashIcon aria-hidden="true" focusable="false" />
+          {t('common.delete')}
+        </EinButton>
+      </div>
     </div>
   );
 }

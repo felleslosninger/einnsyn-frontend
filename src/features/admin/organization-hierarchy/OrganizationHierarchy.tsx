@@ -1,6 +1,11 @@
 'use client';
 
-import { Paragraph, Search } from '@digdir/designsystemet-react';
+import {
+  Divider,
+  Heading,
+  Paragraph,
+  Search,
+} from '@digdir/designsystemet-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import EntityPageLayout from '~/features/entities/common/EntityPageLayout';
 import { useLanguageCode } from '~/hooks/useLanguageCode';
@@ -46,42 +51,40 @@ export default function OrganizationHierarchy({
       <div className="container-wrapper main-content">
         <div className="container-pre collapsible" />
         <div className="container">
-          <h1 className="ds-heading" data-size="lg">
-            {t('admin.organization.labelPlural')}
-          </h1>
-          <Paragraph className="text-container">
-            {t('admin.organization.intro')}
-          </Paragraph>
-
-          <Search className={styles.filter}>
-            <Search.Input
-              value={filter}
-              onChange={(event) => setFilter(event.target.value)}
-              aria-label={t('admin.organization.filter')}
-              placeholder={t('admin.organization.filter')}
-            />
-            <Search.Clear aria-label={t('search.clear')} />
-          </Search>
-
-          {visibleRoot.children.length === 0 && (
-            <Paragraph>
-              {t(
-                root.children.length > 0
-                  ? 'admin.organization.noMatches'
-                  : 'admin.organization.empty',
-              )}
+          <div className={styles.header}>
+            <Heading level={1} data-size="md">
+              {t('admin.organization.labelPlural')}
+            </Heading>
+            <Paragraph className={styles.description}>
+              {t('admin.organization.intro')}
             </Paragraph>
-          )}
+          </div>
+          <Divider />
         </div>
         <div className="container-post" />
       </div>
 
       <EntityPageLayout
+        contentAtKind
         kind={<OrganizationKind enhet={selected.enhet} />}
         sidebar={
           <OrganizationSidebar enhet={selected.enhet} onEdit={setEditingId} />
         }
       >
+        <Search className={styles.filter} data-size="sm">
+          <Search.Input
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+            aria-label={t('admin.organization.filter')}
+            placeholder={t('admin.organization.filter')}
+          />
+          <Search.Clear aria-label={t('search.clear')} />
+        </Search>
+
+        {root.children.length === 0 && (
+          <Paragraph>{t('admin.organization.empty')}</Paragraph>
+        )}
+
         <OrganizationList
           root={visibleRoot}
           search={deferredFilter}

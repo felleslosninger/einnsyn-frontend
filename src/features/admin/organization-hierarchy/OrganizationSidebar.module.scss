@@ -10,7 +10,17 @@
 }
 
 .actions {
+  // Set apart from the details above, on top of the sidebar's own gap
+  margin-top: var(--ds-size-4);
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--ds-size-2);
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--ds-size-3);
+}
+
+// Hide and delete side by side, as the two that are used less
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ds-size-3);
 }

@@ -1,3 +1,23 @@
+// The same frame as the heading and description on the Mitt eInnsyn pages
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-3);
+  margin-bottom: var(--ds-size-10);
+
+  h1 {
+    margin-bottom: var(--ds-size-4);
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+.description {
+  max-width: 65ch;
+}
+
 .filter {
-  margin: var(--ein-horizontal-spacing) 0;
+  max-width: 24rem;
 }

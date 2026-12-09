@@ -46,4 +46,8 @@ $kindGap: var(--ds-size-3);
   .content {
     margin-top: calc(#{$kindHeight} + #{$kindGap});
   }
+
+  .contentAtKind {
+    margin-top: 0;
+  }
 }

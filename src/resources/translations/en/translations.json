@@ -78,7 +78,6 @@
       "hide": "Hide",
       "show": "Show",
       "filter": "Filter by name",
-      "noMatches": "No organizations match the filter.",
       "empty": "The organization has no sub-units.",
       "hidden": "Hidden",
       "editTitle": "Change organization",
