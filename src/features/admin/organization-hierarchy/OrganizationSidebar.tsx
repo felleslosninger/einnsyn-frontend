@@ -8,13 +8,16 @@ import {
   PlusCircleIcon,
   TrashIcon,
 } from '@navikt/aksel-icons';
+import { useParams } from 'next/navigation';
 import { EinButton } from '~/components/EinButton/EinButton';
+import { EinLink } from '~/components/EinLink/EinLink';
 import EntityHeader from '~/features/entities/common/EntityHeader';
 import kindStyles from '~/features/entities/common/EntityKind.module.scss';
 import { useLanguageCode } from '~/hooks/useLanguageCode';
 import { useTranslation } from '~/hooks/useTranslation';
 import { getName } from '~/lib/enhet/enhet';
 import cn from '~/lib/utils/className';
+import { organizationEditHref } from '../adminRoutes';
 import OrganizationMeta from './OrganizationMeta';
 import styles from './OrganizationSidebar.module.scss';
 import { type EditableEnhetstype, TYPE_FIELDS } from './organizationFields';
@@ -41,13 +44,7 @@ export function OrganizationKind({ enhet }: { enhet: Enhet }) {
 }
 
 /** The unit's details and what can be done with it. */
-export function OrganizationSidebar({
-  enhet,
-  onEdit,
-}: {
-  enhet: Enhet;
-  onEdit: (id: string) => void;
-}) {
+export function OrganizationSidebar({ enhet }: { enhet: Enhet }) {
   const languageCode = useLanguageCode();
   const fields = useOrganizationFields(enhet);
   // Dummy units only structure the tree
@@ -60,7 +57,7 @@ export function OrganizationSidebar({
         status={<OrganizationMeta enhet={enhet} asTags />}
         meta={editable ? fields : []}
       />
-      {editable && <OrganizationActions enhet={enhet} onEdit={onEdit} />}
+      {editable && <OrganizationActions enhet={enhet} />}
     </div>
   );
 }
@@ -91,25 +88,17 @@ function useOrganizationFields(enhet: Enhet) {
   return fields.flatMap(([label, value]) => (value ? [{ label, value }] : []));
 }
 
-function OrganizationActions({
-  enhet,
-  onEdit,
-}: {
-  enhet: Enhet;
-  onEdit: (id: string) => void;
-}) {
+function OrganizationActions({ enhet }: { enhet: Enhet }) {
   const t = useTranslation();
+  const { enhetId } = useParams<{ enhetId: string }>() ?? {};
 
   return (
     <div className={styles.actions}>
-      <EinButton
-        type="button"
-        data-size="sm"
-        fullWidth
-        onClick={() => onEdit(enhet.id)}
-      >
-        <PencilIcon aria-hidden="true" focusable="false" />
-        {t('common.change')}
+      <EinButton asChild data-size="sm" fullWidth>
+        <EinLink unstyled href={organizationEditHref(enhetId, enhet.id)}>
+          <PencilIcon aria-hidden="true" focusable="false" />
+          {t('common.change')}
+        </EinLink>
       </EinButton>
       {/* TODO: wire up new sub-unit, hide/show and delete */}
       <EinButton type="button" variant="secondary" data-size="sm" fullWidth>

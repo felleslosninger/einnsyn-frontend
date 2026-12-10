@@ -1,0 +1,72 @@
+@use "../../../styles/mediaQueries" as mq;
+
+.form {
+  max-width: 48rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-8);
+}
+
+// The fields of one group, closer to each other than the groups are
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-4);
+}
+
+// A section heading is bigger than the labels of its fields, and is underlined
+.group > .legend {
+  width: 100%;
+  margin-bottom: var(--ds-size-1);
+  padding-bottom: var(--ds-size-2);
+  border-bottom: var(--ds-border-width-default) solid var(--ds-color-neutral-border-subtle);
+  font-size: var(--ds-heading-xs-font-size);
+  font-weight: var(--ds-heading-xs-font-weight, var(--ds-font-weight-semibold));
+  line-height: var(--ds-heading-xs-line-height);
+}
+
+// Labels are lighter than the headings above them
+.form :global(.ds-label) {
+  font-weight: var(--ds-font-weight-medium);
+}
+
+// Short fields side by side, one under the other on small screens
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-size-4) var(--ds-size-5);
+
+  @include mq.small {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+// Type and organisation number: facts about the unit, not something to fill in
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-size-2) var(--ds-size-8);
+  margin: 0;
+  padding: var(--ds-size-3) var(--ds-size-4);
+  border-radius: var(--ds-border-radius-md);
+  background: var(--ds-color-neutral-surface-tinted);
+
+  dt {
+    color: var(--ds-color-neutral-text-subtle);
+    font-size: var(--ds-body-xs-font-size);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-size-3);
+}

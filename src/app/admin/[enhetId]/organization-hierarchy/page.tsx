@@ -12,8 +12,10 @@ export const generateMetadata = translatedTitleMetadata(
 
 export default async function OrganizationHierarchyPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ enhetId: string }>;
+  searchParams: Promise<{ selected?: string }>;
 }) {
   const authInfo = await cachedAuthInfo();
   if (authInfo?.type !== 'Enhet') {
@@ -21,6 +23,7 @@ export default async function OrganizationHierarchyPage({
   }
 
   const { enhetId } = await params;
+  const { selected } = await searchParams;
   const apiClient = await cachedApiClient();
 
   const root = await apiClient.enhet
@@ -31,5 +34,5 @@ export default async function OrganizationHierarchyPage({
       notFound();
     });
 
-  return <OrganizationHierarchy root={root} />;
+  return <OrganizationHierarchy root={root} initialSelectedId={selected} />;
 }

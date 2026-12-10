@@ -1,6 +1,6 @@
 'use server';
 
-import { EInnsynError, type Enhet } from '@digdir/einnsyn-sdk';
+import { EInnsynError } from '@digdir/einnsyn-sdk';
 import { cachedApiClient } from '~/lib/api/api.server';
 import { logger } from '~/lib/utils/logger';
 import { type FieldErrors, parseOrganizationForm } from './organizationFields';
@@ -10,16 +10,6 @@ export type OrganizationActionState = {
   errors?: FieldErrors;
   apiError?: string;
 };
-
-export async function getOrganizationAction(
-  id: string,
-): Promise<Enhet | undefined> {
-  const apiClient = await cachedApiClient();
-  return apiClient.enhet.get(id).catch((error) => {
-    logger.warn('Failed to fetch organization', error);
-    return undefined;
-  });
-}
 
 export async function updateOrganizationAction(
   id: string,

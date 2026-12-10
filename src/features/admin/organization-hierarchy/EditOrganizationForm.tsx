@@ -10,104 +10,29 @@ import {
   Label,
   Paragraph,
   Select,
-  Spinner,
 } from '@digdir/designsystemet-react';
 import type { Enhet } from '@digdir/einnsyn-sdk';
 import { useRouter } from 'next/navigation';
-import {
-  startTransition,
-  useActionState,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { startTransition, useActionState, useEffect, useRef } from 'react';
 import { EinButton } from '~/components/EinButton/EinButton';
 import { EinCheckbox } from '~/components/EinCheckbox/EinCheckbox';
 import { EinInput } from '~/components/EinInput/EinInput';
-import EinModal, {
-  EinModalBody,
-  EinModalHeader,
-} from '~/components/EinModal/EinModal';
+import { EinLink } from '~/components/EinLink/EinLink';
 import { useTranslation } from '~/hooks/useTranslation';
-import styles from './EditOrganizationModal.module.scss';
-import {
-  getOrganizationAction,
-  updateOrganizationAction,
-} from './organization.actions';
+import styles from './EditOrganizationForm.module.scss';
+import { updateOrganizationAction } from './organization.actions';
 import { type EditableEnhetstype, TYPE_FIELDS } from './organizationFields';
 
-export default function EditOrganizationModal({
-  organizationId,
-  onClose,
-}: {
-  organizationId: string | undefined;
-  onClose: () => void;
-}) {
-  const t = useTranslation();
-
-  return (
-    <EinModal
-      className={styles.modal}
-      open={!!organizationId}
-      setOpen={(open) => !open && onClose()}
-    >
-      <EinModalHeader title={t('admin.organization.editTitle')} />
-      <EinModalBody>
-        {organizationId && (
-          <OrganizationLoader
-            key={organizationId}
-            id={organizationId}
-            onClose={onClose}
-          />
-        )}
-      </EinModalBody>
-    </EinModal>
-  );
-}
-
-function OrganizationLoader({
-  id,
-  onClose,
-}: {
-  id: string;
-  onClose: () => void;
-}) {
-  const t = useTranslation();
-  // `null` while loading, `undefined` when it failed
-  const [enhet, setEnhet] = useState<Enhet | null | undefined>(null);
-
-  useEffect(() => {
-    let isCurrent = true;
-    getOrganizationAction(id)
-      .catch(() => undefined)
-      .then((fetched) => isCurrent && setEnhet(fetched));
-    return () => {
-      isCurrent = false;
-    };
-  }, [id]);
-
-  if (enhet === null) {
-    return <Spinner aria-label={t('admin.organization.loading')} />;
-  }
-  if (!enhet || enhet.enhetstype === 'DUMMYENHET') {
-    return (
-      <Alert data-color="danger">{t('admin.organization.loadError')}</Alert>
-    );
-  }
-
-  return (
-    <OrganizationForm enhet={enhet} type={enhet.enhetstype} onClose={onClose} />
-  );
-}
-
-function OrganizationForm({
+/** The form for changing a unit, on a page of its own. */
+export default function EditOrganizationForm({
   enhet,
   type,
-  onClose,
+  backHref,
 }: {
   enhet: Enhet;
   type: EditableEnhetstype;
-  onClose: () => void;
+  /** Where cancelling, or being done, leads. */
+  backHref: string;
 }) {
   const t = useTranslation();
   const router = useRouter();
@@ -165,19 +90,14 @@ function OrganizationForm({
     );
   };
 
-  if (state.success) {
-    return (
-      <div className={styles.form}>
+  return (
+    <form noValidate ref={formRef} className={styles.form} onSubmit={submit}>
+      {state.success && (
         <Alert data-color="success" role="status">
           {t('admin.organization.saved')}
         </Alert>
-        <EinButton onClick={onClose}>{t('common.close')}</EinButton>
-      </div>
-    );
-  }
+      )}
 
-  return (
-    <form noValidate ref={formRef} className={styles.form} onSubmit={submit}>
       {state.apiError !== undefined && (
         <Alert data-color="danger">
           <Paragraph>{t('admin.organization.saveError')}</Paragraph>
@@ -185,54 +105,75 @@ function OrganizationForm({
         </Alert>
       )}
 
-      <EinInput
-        label={t('admin.organization.type')}
-        value={t(`search.enhetstype.${type}`)}
-        readOnly
-      />
-      {enhet.orgnummer && (
-        <EinInput
-          label={t('admin.organization.orgnummer')}
-          value={enhet.orgnummer}
-          readOnly
-        />
-      )}
+      {/* What can't be changed is read, so it isn't a field */}
+      <dl className={styles.facts}>
+        <div>
+          <dt>{t('admin.organization.type')}</dt>
+          <dd>{t(`search.enhetstype.${type}`)}</dd>
+        </div>
+        {enhet.orgnummer && (
+          <div>
+            <dt>{t('admin.organization.orgnummer')}</dt>
+            <dd>{enhet.orgnummer}</dd>
+          </div>
+        )}
+      </dl>
 
-      {input('navn', t('admin.organization.navn'))}
-      {input('navnNynorsk', t('admin.organization.navnNynorsk'))}
-      {input('navnEngelsk', t('admin.organization.navnEngelsk'))}
-      {input('navnSami', t('admin.organization.navnSami'))}
-
-      {fields.enhetskode &&
-        input('enhetskode', t('admin.organization.enhetskode'))}
+      <Fieldset className={styles.group}>
+        <Fieldset.Legend className={styles.legend}>
+          {t('admin.organization.name')}
+        </Fieldset.Legend>
+        <div className={styles.grid}>
+          {input('navn', t('admin.organization.navn'))}
+          {input('navnNynorsk', t('admin.organization.navnNynorsk'))}
+          {input('navnEngelsk', t('admin.organization.navnEngelsk'))}
+          {input('navnSami', t('admin.organization.navnSami'))}
+        </div>
+      </Fieldset>
 
       {fields.contact && (
-        <Fieldset className={styles.form}>
-          <Fieldset.Legend>{t('admin.organization.contact')}</Fieldset.Legend>
-          {input('kontaktpunktEpost', t('common.email'), { type: 'email' })}
-          {input('kontaktpunktTelefon', t('common.phone'), { type: 'tel' })}
-          {input('kontaktpunktAdresse', t('common.address'))}
+        <Fieldset className={styles.group}>
+          <Fieldset.Legend className={styles.legend}>
+            {t('admin.organization.contact')}
+          </Fieldset.Legend>
+          <div className={styles.grid}>
+            {input('kontaktpunktEpost', t('common.email'), { type: 'email' })}
+            {input('kontaktpunktTelefon', t('common.phone'), { type: 'tel' })}
+            <div className={styles.wide}>
+              {input('kontaktpunktAdresse', t('common.address'))}
+            </div>
+            {fields.innsynskravEpost && (
+              <div className={styles.wide}>
+                {input(
+                  'innsynskravEpost',
+                  t('admin.organization.innsynskravEpost'),
+                  {
+                    type: 'email',
+                    required: fields.innsynskravEpost === 'required',
+                  },
+                )}
+              </div>
+            )}
+          </div>
         </Fieldset>
       )}
 
-      {fields.innsynskravEpost &&
-        input('innsynskravEpost', t('admin.organization.innsynskravEpost'), {
-          type: 'email',
-          required: fields.innsynskravEpost === 'required',
-        })}
-
-      <EinInput
-        name="avsluttetDato"
-        type="date"
-        label={t('admin.organization.avsluttetDato')}
-        tooltip={t('admin.organization.avsluttetDatoHint')}
-        defaultValue={enhet.avsluttetDato ?? ''}
-      />
+      <div className={styles.grid}>
+        {fields.enhetskode &&
+          input('enhetskode', t('admin.organization.enhetskode'))}
+        <EinInput
+          name="avsluttetDato"
+          type="date"
+          label={t('admin.organization.avsluttetDato')}
+          tooltip={t('admin.organization.avsluttetDatoHint')}
+          defaultValue={enhet.avsluttetDato ?? ''}
+        />
+      </div>
 
       {(fields.orderSettings || fields.teknisk) && (
         <Details>
           <DetailsSummary>{t('admin.organization.advanced')}</DetailsSummary>
-          <DetailsContent className={styles.form}>
+          <DetailsContent className={styles.group}>
             {fields.orderSettings && (
               <>
                 <Field>
@@ -272,16 +213,13 @@ function OrganizationForm({
       )}
 
       <div className={styles.buttons}>
-        <EinButton
-          type="button"
-          variant="secondary"
-          onClick={onClose}
-          disabled={isPending}
-        >
-          {t('common.cancel')}
-        </EinButton>
         <EinButton type="submit" disabled={isPending}>
           {t('admin.organization.save')}
+        </EinButton>
+        <EinButton asChild variant="secondary">
+          <EinLink unstyled href={backHref}>
+            {state.success ? t('common.close') : t('common.cancel')}
+          </EinLink>
         </EinButton>
       </div>
     </form>

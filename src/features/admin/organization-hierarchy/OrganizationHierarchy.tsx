@@ -10,7 +10,6 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import EntityPageLayout from '~/features/entities/common/EntityPageLayout';
 import { useLanguageCode } from '~/hooks/useLanguageCode';
 import { useTranslation } from '~/hooks/useTranslation';
-import EditOrganizationModal from './EditOrganizationModal';
 import styles from './OrganizationHierarchy.module.scss';
 import OrganizationList from './OrganizationList';
 import { OrganizationKind, OrganizationSidebar } from './OrganizationSidebar';
@@ -23,15 +22,19 @@ import {
 
 export default function OrganizationHierarchy({
   root,
+  initialSelectedId,
 }: {
   root: OrganizationNode;
+  /** The unit selected when the page opens, as when coming back from editing. */
+  initialSelectedId?: string;
 }) {
   const t = useTranslation();
   const languageCode = useLanguageCode();
   const [filter, setFilter] = useState('');
   const deferredFilter = useDeferredValue(filter);
-  const [selectedId, setSelectedId] = useState(root.enhet.id);
-  const [editingId, setEditingId] = useState<string>();
+  const [selectedId, setSelectedId] = useState(
+    initialSelectedId ?? root.enhet.id,
+  );
 
   const [sortedRoot] = useMemo(
     () => sortTree([root], languageCode),
@@ -45,6 +48,16 @@ export default function OrganizationHierarchy({
   );
   // Looked up in the whole tree, so that a filter doesn't take it away
   const selected = findNode(root, selectedId) ?? root;
+
+  // Kept in the address, so that coming back to the page finds the same unit
+  const select = (id: string) => {
+    setSelectedId(id);
+    window.history.replaceState(
+      null,
+      '',
+      id === root.enhet.id ? window.location.pathname : `?selected=${id}`,
+    );
+  };
 
   return (
     <>
@@ -67,9 +80,7 @@ export default function OrganizationHierarchy({
       <EntityPageLayout
         contentAtKind
         kind={<OrganizationKind enhet={selected.enhet} />}
-        sidebar={
-          <OrganizationSidebar enhet={selected.enhet} onEdit={setEditingId} />
-        }
+        sidebar={<OrganizationSidebar enhet={selected.enhet} />}
       >
         <Search className={styles.filter} data-size="sm">
           <Search.Input
@@ -89,14 +100,9 @@ export default function OrganizationHierarchy({
           root={visibleRoot}
           search={deferredFilter}
           selectedId={selected.enhet.id}
-          onSelect={setSelectedId}
+          onSelect={select}
         />
       </EntityPageLayout>
-
-      <EditOrganizationModal
-        organizationId={editingId}
-        onClose={() => setEditingId(undefined)}
-      />
     </>
   );
 }

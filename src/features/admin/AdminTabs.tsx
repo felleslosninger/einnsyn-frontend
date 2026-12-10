@@ -16,7 +16,11 @@ export default function AdminTabs() {
       {adminRoutes.map(({ path, translationKey }) => {
         const href = adminHref(enhetId, path);
         return (
-          <HeaderTab key={path} href={href} active={pathname === href}>
+          <HeaderTab
+            key={path}
+            href={href}
+            active={pathname === href || pathname.startsWith(`${href}/`)}
+          >
             {t(translationKey)}
           </HeaderTab>
         );
