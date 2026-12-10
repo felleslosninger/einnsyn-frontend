@@ -17,7 +17,7 @@
   "dependencies": {
     "@digdir/designsystemet-css": "^1.24.1",
     "@digdir/designsystemet-react": "^1.24.1",
-    "@digdir/einnsyn-sdk": "^1.7.0",
+    "@digdir/einnsyn-sdk": "^1.8.0",
     "@navikt/aksel-icons": "^8.24.0",
     "@opentelemetry/api": "^1.9.1",
     "@vercel/otel": "^2.3.0",
