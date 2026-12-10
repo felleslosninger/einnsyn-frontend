@@ -54,13 +54,10 @@
   gap: var(--ds-size-4);
   margin-inline-start: calc(1.5rem + var(--ds-size-5));
   margin-inline-end: calc(1.5rem + var(--ds-size-5));
-
-  >.formActions {
-    margin-block-start: var(--ds-size-2);
-  }
 }
 
 .formActions {
+  margin-block-start: var(--ds-size-2);
   display: flex;
   gap: var(--ds-size-4);
   flex-wrap: wrap;

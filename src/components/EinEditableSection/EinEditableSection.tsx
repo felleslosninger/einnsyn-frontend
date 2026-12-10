@@ -3,10 +3,11 @@
 import { Alert, Card, Heading } from '@digdir/designsystemet-react';
 import { PencilIcon } from '@navikt/aksel-icons';
 import {
+  type ComponentType,
   type ReactNode,
+  type SVGProps,
   startTransition,
   useEffect,
-  useEffectEvent,
   useRef,
   useState,
 } from 'react';
@@ -21,8 +22,8 @@ import styles from './EinEditableSection.module.scss';
  * It opens and closes, moves focus with the swap, and shows the messages. The
  * caller owns what is shown, the fields, and the action that saves them.
  */
-export default function EinEditableSection({
-  icon,
+export function EinEditableSection({
+  icon: Icon,
   title,
   headingLevel = 4,
   value,
@@ -34,12 +35,11 @@ export default function EinEditableSection({
   errorMessage,
   hasError = !!errorMessage,
   errorField,
-  onEdit,
   onSuccess,
   children,
 }: {
-  /** Shown before the title, as an `svg`. */
-  icon: ReactNode;
+  /** Shown before the title. */
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
   title: string;
   /** The title's level, one below the heading the card sits under. */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
@@ -58,9 +58,7 @@ export default function EinEditableSection({
    * The name of the field to focus when saving fails. Without it, the first
    * invalid field gets focus.
    */
-  errorField?: () => string | undefined;
-  /** Called as the form opens, to reset what it holds. */
-  onEdit?: () => void;
+  errorField?: string;
   onSuccess?: () => void;
   /** The form's fields. */
   children: ReactNode;
@@ -72,29 +70,28 @@ export default function EinEditableSection({
   const [isEditing, setIsEditing] = useState(false);
   const [showAlert, setShowAlert] = useState(false);
 
-  // Runs for each answer from the action, with what the caller passes now
-  const handleAnswer = useEffectEvent(() => {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new state is a new answer
+  useEffect(() => {
     setShowAlert(true);
     if (state.success) {
       setIsEditing(false);
       onSuccess?.();
     } else if (hasError) {
-      const name = errorField?.();
-      const selector = name ? `[name="${name}"]` : '[aria-invalid="true"]';
+      // Marked invalid by the caller, or empty or malformed to the browser
+      const selector = errorField
+        ? `[name="${errorField}"]`
+        : '[aria-invalid="true"], input:invalid, select:invalid, textarea:invalid';
       formRef.current?.querySelector<HTMLElement>(selector)?.focus();
     }
-  });
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new state is a new answer
-  useEffect(() => {
-    handleAnswer();
   }, [state]);
 
   useEffect(() => {
     if (isEditing) {
       hasEditedRef.current = true;
       formRef.current
-        ?.querySelector<HTMLElement>('input, select, textarea')
+        ?.querySelector<HTMLElement>(
+          'input:not([type="hidden"]):enabled, select:enabled, textarea:enabled',
+        )
         ?.focus();
     } else if (hasEditedRef.current) {
       editButtonRef.current?.focus();
@@ -102,13 +99,12 @@ export default function EinEditableSection({
   }, [isEditing]);
 
   const startEditing = () => {
-    onEdit?.();
     setShowAlert(false);
     setIsEditing(true);
   };
 
   // Not `<form action>`, which would reset the fields when saving fails
-  const submit = (event: React.SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     startTransition(() => formAction(formData));
@@ -118,7 +114,7 @@ export default function EinEditableSection({
     <Card.Block className={styles.section}>
       <Heading level={headingLevel} className="ds-heading" data-size="2xs">
         <span className={styles.heading}>
-          {icon}
+          <Icon fontSize="1.5rem" aria-hidden focusable="false" />
           {title}
         </span>
       </Heading>
@@ -149,7 +145,7 @@ export default function EinEditableSection({
           noValidate
           ref={formRef}
           className={styles.form}
-          onSubmit={submit}
+          onSubmit={handleSubmit}
           onChange={() => setShowAlert(false)}
         >
           {children}

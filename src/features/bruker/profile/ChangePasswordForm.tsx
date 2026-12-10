@@ -2,13 +2,13 @@
 
 import { Paragraph } from '@digdir/designsystemet-react';
 import { PadlockLockedIcon } from '@navikt/aksel-icons';
-import { useActionState, useState } from 'react';
-import EinEditableSection from '~/components/EinEditableSection/EinEditableSection';
+import { useActionState } from 'react';
+import { EinEditableSection } from '~/components/EinEditableSection/EinEditableSection';
 import { EinInput } from '~/components/EinInput/EinInput';
 import { useTranslation } from '~/hooks/useTranslation';
-import { updatePasswordAction } from './profile.actions';
+import { type ProfileError, updatePasswordAction } from './profile.actions';
 
-const ERROR_FIELD_MAP: Record<string, string> = {
+const ERROR_FIELD_MAP: Partial<Record<ProfileError, string>> = {
   wrongPassword: 'oldPassword',
   invalidPassword: 'newPassword',
   passwordMismatch: 'confirmPassword',
@@ -20,26 +20,15 @@ export default function ChangePasswordForm() {
     updatePasswordAction,
     {},
   );
-  const [oldPassword, setOldPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-
-  const errorField = () => {
-    if (state.error === 'missingFields') {
-      return oldPassword ? 'newPassword' : 'oldPassword';
-    }
-    return ERROR_FIELD_MAP[state.error ?? ''] ?? 'oldPassword';
-  };
+  // With fields missing, the first empty one gets focus
+  const errorField =
+    state.error && state.error !== 'missingFields'
+      ? (ERROR_FIELD_MAP[state.error] ?? 'oldPassword')
+      : undefined;
 
   return (
     <EinEditableSection
-      icon={
-        <PadlockLockedIcon
-          fontSize="1.5rem"
-          aria-hidden="true"
-          focusable="false"
-        />
-      }
+      icon={PadlockLockedIcon}
       title={t('site.password')}
       value={<Paragraph>•••••••••••••</Paragraph>}
       state={state}
@@ -51,11 +40,6 @@ export default function ChangePasswordForm() {
         state.error && t(`bruker.profilePage.errors.${state.error}`)
       }
       errorField={errorField}
-      onEdit={() => {
-        setOldPassword('');
-        setNewPassword('');
-        setConfirmPassword('');
-      }}
     >
       <EinInput
         name="oldPassword"
@@ -65,8 +49,6 @@ export default function ChangePasswordForm() {
         data-color="neutral"
         required
         fullWidth
-        value={oldPassword}
-        onChange={(e) => setOldPassword(e.target.value)}
       />
       <EinInput
         name="newPassword"
@@ -76,8 +58,6 @@ export default function ChangePasswordForm() {
         data-color="neutral"
         required
         fullWidth
-        value={newPassword}
-        onChange={(e) => setNewPassword(e.target.value)}
       />
       <EinInput
         name="confirmPassword"
@@ -87,8 +67,6 @@ export default function ChangePasswordForm() {
         data-color="neutral"
         required
         fullWidth
-        value={confirmPassword}
-        onChange={(e) => setConfirmPassword(e.target.value)}
       />
     </EinEditableSection>
   );
