@@ -7,7 +7,6 @@ import {
   Heading,
   Paragraph,
   Radio,
-  Tag,
 } from '@digdir/designsystemet-react';
 import type { Enhet } from '@digdir/einnsyn-sdk';
 import {
@@ -34,27 +33,18 @@ import profileStyles from '~/features/bruker/profile/ProfileForms.module.scss';
 import { useLanguageCode } from '~/hooks/useLanguageCode';
 import { useTranslation } from '~/hooks/useTranslation';
 import { dateFormat } from '~/lib/utils/dateFormat';
-import styles from './OrganizationSections.module.scss';
+import FieldLabel, { useFieldLabels } from '../FieldLabel';
 import {
   type OrganizationActionState,
   updateOrganizationAction,
-} from './organization.actions';
+} from '../organization.actions';
 import {
   type EditableEnhetstype,
   type OrganizationSection,
+  type TextField,
   TYPE_FIELDS,
-} from './organizationFields';
-
-type TextField =
-  | 'navn'
-  | 'navnNynorsk'
-  | 'navnEngelsk'
-  | 'navnSami'
-  | 'enhetskode'
-  | 'kontaktpunktAdresse'
-  | 'kontaktpunktEpost'
-  | 'kontaktpunktTelefon'
-  | 'innsynskravEpost';
+} from '../organizationFields';
+import styles from './OrganizationSections.module.scss';
 
 /**
  * A unit's details, laid out like the profile page: each part shows what is
@@ -83,17 +73,7 @@ export default function OrganizationSections({
     ...(fields.innsynskravEpost ? (['innsynskravEpost'] as const) : []),
   ];
 
-  const labels: Record<TextField, string> = {
-    navn: t('admin.organization.navn'),
-    navnNynorsk: t('admin.organization.navnNynorsk'),
-    navnEngelsk: t('admin.organization.navnEngelsk'),
-    navnSami: t('admin.organization.navnSami'),
-    kontaktpunktEpost: t('common.email'),
-    kontaktpunktTelefon: t('common.phone'),
-    kontaktpunktAdresse: t('common.address'),
-    innsynskravEpost: t('admin.organization.innsynskravEpost'),
-    enhetskode: t('admin.organization.enhetskode'),
-  };
+  const labels = useFieldLabels();
   const missing = t('admin.organization.notRegistered');
   const yesNo = (value: boolean | undefined) =>
     t(value ? 'common.yes' : 'common.no');
@@ -101,20 +81,6 @@ export default function OrganizationSections({
     labels[name],
     enhet[name] || missing,
   ];
-
-  // Required and optional fields are mixed, so each one says which it is
-  const marked = (label: string, required: boolean) => (
-    <>
-      {label}{' '}
-      <Tag data-color={required ? 'warning' : 'info'} data-size="sm">
-        {t(
-          required
-            ? 'admin.organization.requiredTag'
-            : 'admin.organization.optionalTag',
-        )}
-      </Tag>
-    </>
-  );
 
   const input = (name: TextField, state: OrganizationActionState) => {
     const error = state.errors?.[name];
@@ -131,7 +97,7 @@ export default function OrganizationSections({
               ? 'tel'
               : 'text'
         }
-        label={marked(labels[name], required)}
+        label={<FieldLabel label={labels[name]} required={required} />}
         required={required}
         fullWidth
         defaultValue={enhet[name] ?? ''}
@@ -190,7 +156,12 @@ export default function OrganizationSections({
               <EinInput
                 name="avsluttetDato"
                 type="date"
-                label={marked(t('admin.organization.avsluttetDato'), false)}
+                label={
+                  <FieldLabel
+                    label={t('admin.organization.avsluttetDato')}
+                    required={false}
+                  />
+                }
                 description={t('admin.organization.avsluttetDatoHint')}
                 fullWidth
                 defaultValue={enhet.avsluttetDato ?? ''}
@@ -245,10 +216,10 @@ export default function OrganizationSections({
                       {/* Few choices, so they are all shown */}
                       <Fieldset>
                         <Fieldset.Legend>
-                          {marked(
-                            t('admin.organization.orderXmlVersjon'),
-                            false,
-                          )}
+                          <FieldLabel
+                            label={t('admin.organization.orderXmlVersjon')}
+                            required={false}
+                          />
                         </Fieldset.Legend>
                         {['', '1', '2'].map((version) => (
                           <Radio

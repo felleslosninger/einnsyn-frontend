@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { OrganizationHierarchy } from '~/features/admin';
-import { getOrganizationTree } from '~/features/admin/organization-hierarchy/organizationTree.server';
+import { getOrganizationTree } from '~/features/admin/organization-hierarchy/overview/organizationTree.server';
 import { cachedApiClient } from '~/lib/api/api.server';
 import { cachedAuthInfo } from '~/lib/auth/auth.server';
 import { logger } from '~/lib/utils/logger';

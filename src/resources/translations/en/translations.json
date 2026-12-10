@@ -84,8 +84,6 @@
       "save": "Save",
       "saved": "Your changes have been saved.",
       "saveError": "Could not save your changes.",
-      "loading": "Loading the organization",
-      "loadError": "Could not load the organization.",
       "type": "Type",
       "orgnummer": "Organization number",
       "orgnummerShort": "Org. no.",
@@ -109,11 +107,19 @@
       "errors": {
         "required": "$1 must be filled in",
         "email": "$1 must be an e-mail address, for example name@kommune.no",
-        "phone": "$1 can only contain digits and spaces, optionally starting with +"
+        "phone": "$1 can only contain digits and spaces, optionally starting with +",
+        "orgnummer": "$1 must have nine digits",
+        "orgnummerTaken": "$1 is already used by another organization"
       },
       "requiredTag": "Required",
       "optionalTag": "Optional",
-      "other": "Other details"
+      "other": "Other details",
+      "createdUnder": "Will be created under $1.",
+      "orgnummerHint": "Nine digits. It must differ from every other organization’s.",
+      "create": "Create",
+      "unit": "The organization",
+      "chooseType": "Choose type",
+      "errorSummary": "To save, you must correct these errors:"
     },
     "statusMessage": {
       "label": "Status message",

@@ -84,8 +84,6 @@
       "save": "Vurke",
       "saved": "Rievdadusat leat vurkejuvvon.",
       "saveError": "Ii lihkostuvvan vurket rievdadusaid.",
-      "loading": "Viežžá doaimmahaga",
-      "loadError": "Ii lihkostuvvan viežžat doaimmahaga.",
       "type": "Šládja",
       "orgnummer": "Organisašuvdnanummar",
       "orgnummerShort": "Org.nr.",
@@ -109,11 +107,19 @@
       "errors": {
         "required": "$1 ferte deavdit",
         "email": "$1 ferte leat e-poastačujuhus, ovdamearkka dihte namma@kommune.no",
-        "phone": "$1 sáhttá doallat dušše loguid ja gaskkaid, vejolaččat + ovddabealde"
+        "phone": "$1 sáhttá doallat dušše loguid ja gaskkaid, vejolaččat + ovddabealde",
+        "orgnummer": "$1 ferte leat ovcci logu",
+        "orgnummerTaken": "$1 lea juo eará doaimmahaga anus"
       },
       "requiredTag": "Bákkolaš",
       "optionalTag": "Eaktodáhtolaš",
-      "other": "Eará dieđut"
+      "other": "Eará dieđut",
+      "createdUnder": "Ráhkaduvvo $1 vuollái.",
+      "orgnummerHint": "Ovcci logu. Ferte earáhuvvat buot eará doaimmahagaid nummirin.",
+      "create": "Ráhkat",
+      "unit": "Doaimmahat",
+      "chooseType": "Vállje šlájá",
+      "errorSummary": "Don fertet divvut dáid meattáhusaid ovdal go sáhtát vurket:"
     },
     "statusMessage": {
       "label": "Doaimmadieđáhus",

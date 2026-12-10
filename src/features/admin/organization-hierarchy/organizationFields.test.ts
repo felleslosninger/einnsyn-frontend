@@ -1,6 +1,9 @@
 import assert from 'node:assert';
 import { describe, test } from 'node:test';
-import { parseOrganizationForm } from './organizationFields';
+import {
+  parseNewOrganizationForm,
+  parseOrganizationForm,
+} from './organizationFields';
 
 const form = (fields: Record<string, string>) => {
   const formData = new FormData();
@@ -167,5 +170,63 @@ describe('parseOrganizationForm', () => {
       'other',
     );
     assert.deepStrictEqual(other.data, { avsluttetDato: '2026-12-31' });
+  });
+});
+
+describe('parseNewOrganizationForm', () => {
+  const unit = {
+    ...names,
+    ...contact,
+    enhetstype: 'AVDELING',
+    enhetskode: 'OPPV',
+    innsynskravEpost: 'innsyn@eksempel.no',
+    orgnummer: '999 999 999',
+  };
+
+  test('describes the new unit', () => {
+    const { data, errors } = parseNewOrganizationForm(form(unit));
+
+    assert.deepStrictEqual(errors, {});
+    assert.strictEqual(data.enhetstype, 'AVDELING');
+    assert.strictEqual(data.orgnummer, '999999999');
+  });
+
+  test('asks for a type first', () => {
+    assert.deepStrictEqual(parseNewOrganizationForm(form({})).errors, {
+      enhetstype: 'required',
+    });
+  });
+
+  test('needs both e-mail addresses, even where editing does not', () => {
+    const { errors } = parseNewOrganizationForm(
+      form({
+        ...names,
+        enhetstype: 'ADMINISTRATIVENHET',
+        enhetskode: 'OPPV',
+        orgnummer: '999999999',
+      }),
+    );
+
+    assert.deepStrictEqual(errors, {
+      kontaktpunktEpost: 'required',
+      innsynskravEpost: 'required',
+    });
+  });
+
+  test('needs an organisation number of nine digits', () => {
+    const { errors } = parseNewOrganizationForm(
+      form({ ...unit, orgnummer: '12345' }),
+    );
+
+    assert.deepStrictEqual(errors, { orgnummer: 'orgnummer' });
+  });
+
+  test('the organisation number can be left out, and is then not sent', () => {
+    const { data, errors } = parseNewOrganizationForm(
+      form({ ...unit, orgnummer: '' }),
+    );
+
+    assert.deepStrictEqual(errors, {});
+    assert.strictEqual('orgnummer' in data, false);
   });
 });

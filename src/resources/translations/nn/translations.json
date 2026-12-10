@@ -84,8 +84,6 @@
       "save": "Lagre",
       "saved": "Endringane er lagra.",
       "saveError": "Kunne ikkje lagre endringane.",
-      "loading": "Hentar verksemda",
-      "loadError": "Kunne ikkje hente verksemda.",
       "type": "Type",
       "orgnummer": "Organisasjonsnummer",
       "orgnummerShort": "Org.nr.",
@@ -109,11 +107,19 @@
       "errors": {
         "required": "$1 må fyllast ut",
         "email": "$1 må vere ei e-postadresse, til dømes namn@kommune.no",
-        "phone": "$1 kan berre ha tal og mellomrom, eventuelt med + framfor"
+        "phone": "$1 kan berre ha tal og mellomrom, eventuelt med + framfor",
+        "orgnummer": "$1 må ha ni siffer",
+        "orgnummerTaken": "$1 er allereie i bruk av ei anna verksemd"
       },
       "requiredTag": "Må fyllast ut",
       "optionalTag": "Valfritt",
-      "other": "Andre opplysningar"
+      "other": "Andre opplysningar",
+      "createdUnder": "Blir oppretta under $1.",
+      "orgnummerHint": "Ni siffer. Det må vere ulikt alle andre verksemder sine.",
+      "create": "Opprett",
+      "unit": "Verksemda",
+      "chooseType": "Vel type",
+      "errorSummary": "Du må rette desse feila før du kan lagre:"
     },
     "statusMessage": {
       "label": "Driftsmelding",

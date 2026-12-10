@@ -84,8 +84,6 @@
       "save": "Lagre",
       "saved": "Endringene er lagret.",
       "saveError": "Kunne ikke lagre endringene.",
-      "loading": "Henter virksomheten",
-      "loadError": "Kunne ikke hente virksomheten.",
       "type": "Type",
       "orgnummer": "Organisasjonsnummer",
       "orgnummerShort": "Org.nr.",
@@ -109,11 +107,19 @@
       "errors": {
         "required": "$1 må fylles ut",
         "email": "$1 må være en e-postadresse, for eksempel navn@kommune.no",
-        "phone": "$1 kan bare ha tall og mellomrom, eventuelt med + foran"
+        "phone": "$1 kan bare ha tall og mellomrom, eventuelt med + foran",
+        "orgnummer": "$1 må ha ni siffer",
+        "orgnummerTaken": "$1 er allerede i bruk av en annen virksomhet"
       },
       "requiredTag": "Må fylles ut",
       "optionalTag": "Valgfritt",
-      "other": "Andre opplysninger"
+      "other": "Andre opplysninger",
+      "createdUnder": "Opprettes under $1.",
+      "orgnummerHint": "Ni siffer. Det må være ulikt alle andre virksomheters.",
+      "create": "Opprett",
+      "unit": "Virksomheten",
+      "chooseType": "Velg type",
+      "errorSummary": "Du må rette disse feilene før du kan lagre:"
     },
     "statusMessage": {
       "label": "Driftsmelding",

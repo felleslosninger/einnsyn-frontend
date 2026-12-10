@@ -5,9 +5,9 @@ import HeaderBreadcrumbs from '~/features/header/HeaderBreadcrumbs';
 import { getName } from '~/lib/enhet/enhet';
 import { getSettings } from '~/lib/settings/settings.server';
 import { getTranslator } from '~/lib/translation/translation.server';
-import { adminHref, organizationEditHref } from '../adminRoutes';
+import { adminHref, organizationEditHref } from '../../adminRoutes';
+import type { EditableEnhetstype } from '../organizationFields';
 import OrganizationSections from './OrganizationSections';
-import type { EditableEnhetstype } from './organizationFields';
 
 /** The page for changing a unit, laid out like the profile page. */
 export default async function EditOrganization({

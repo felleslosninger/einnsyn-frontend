@@ -17,10 +17,10 @@ import { useLanguageCode } from '~/hooks/useLanguageCode';
 import { useTranslation } from '~/hooks/useTranslation';
 import { getName } from '~/lib/enhet/enhet';
 import cn from '~/lib/utils/className';
-import { organizationEditHref } from '../adminRoutes';
+import { organizationEditHref, organizationNewHref } from '../../adminRoutes';
+import { type EditableEnhetstype, TYPE_FIELDS } from '../organizationFields';
 import OrganizationMeta from './OrganizationMeta';
 import styles from './OrganizationSidebar.module.scss';
-import { type EditableEnhetstype, TYPE_FIELDS } from './organizationFields';
 import type { OrganizationNode } from './organizationTree';
 
 type Enhet = OrganizationNode['enhet'];
@@ -100,11 +100,13 @@ function OrganizationActions({ enhet }: { enhet: Enhet }) {
           {t('common.change')}
         </EinLink>
       </EinButton>
-      {/* TODO: wire up new sub-unit, hide/show and delete */}
-      <EinButton type="button" variant="secondary" data-size="sm" fullWidth>
-        <PlusCircleIcon aria-hidden="true" focusable="false" />
-        {t('admin.organization.newSubUnit')}
+      <EinButton asChild variant="secondary" data-size="sm" fullWidth>
+        <EinLink unstyled href={organizationNewHref(enhetId, enhet.id)}>
+          <PlusCircleIcon aria-hidden="true" focusable="false" />
+          {t('admin.organization.newSubUnit')}
+        </EinLink>
       </EinButton>
+      {/* TODO: wire up hide/show and delete */}
       <div className={styles.pair}>
         <EinButton type="button" variant="secondary" data-size="sm" fullWidth>
           {enhet.skjult ? (
