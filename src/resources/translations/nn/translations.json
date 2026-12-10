@@ -107,10 +107,13 @@
       "skalMottaKvittering": "Ta imot kvittering",
       "teknisk": "Teknisk eining",
       "errors": {
-        "required": "Obligatorisk felt",
-        "email": "Ugyldig e-post",
-        "phone": "Bruk berre tal og mellomrom, eventuelt med + framfor"
-      }
+        "required": "$1 må fyllast ut",
+        "email": "$1 må vere ei e-postadresse, til dømes namn@kommune.no",
+        "phone": "$1 kan berre ha tal og mellomrom, eventuelt med + framfor"
+      },
+      "requiredTag": "Må fyllast ut",
+      "optionalTag": "Valfritt",
+      "other": "Andre opplysningar"
     },
     "statusMessage": {
       "label": "Driftsmelding",

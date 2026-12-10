@@ -107,10 +107,13 @@
       "skalMottaKvittering": "Motta kvittering",
       "teknisk": "Teknisk enhet",
       "errors": {
-        "required": "Obligatorisk felt",
-        "email": "Ugyldig e-post",
-        "phone": "Bruk bare tall og mellomrom, eventuelt med + foran"
-      }
+        "required": "$1 må fylles ut",
+        "email": "$1 må være en e-postadresse, for eksempel navn@kommune.no",
+        "phone": "$1 kan bare ha tall og mellomrom, eventuelt med + foran"
+      },
+      "requiredTag": "Må fylles ut",
+      "optionalTag": "Valgfritt",
+      "other": "Andre opplysninger"
     },
     "statusMessage": {
       "label": "Driftsmelding",

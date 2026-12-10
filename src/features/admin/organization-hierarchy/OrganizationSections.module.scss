@@ -1,0 +1,26 @@
+// The rest of the layout is the profile page's own. This is for what differs:
+// a part here holds several values.
+.icon {
+  display: inline-flex;
+  font-size: 1.5rem;
+}
+
+.values {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+
+  dt {
+    color: var(--ds-color-neutral-text-subtle);
+    font-size: var(--ds-body-xs-font-size);
+  }
+
+  dd {
+    margin: 0 0 var(--ds-size-2);
+    overflow-wrap: anywhere;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}

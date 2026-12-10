@@ -154,4 +154,18 @@ describe('parseOrganizationForm', () => {
       '2026-12-31',
     );
   });
+
+  test('with a section, reads and checks only its fields', () => {
+    const names_ = parseOrganizationForm(form(names), 'KOMMUNE', 'names');
+    assert.deepStrictEqual(names_.errors, {});
+    assert.deepStrictEqual(Object.keys(names_.data), Object.keys(names));
+
+    // Saving another section must not untick the boxes it doesn't show
+    const other = parseOrganizationForm(
+      form({ avsluttetDato: '2026-12-31' }),
+      'KOMMUNE',
+      'other',
+    );
+    assert.deepStrictEqual(other.data, { avsluttetDato: '2026-12-31' });
+  });
 });

@@ -1,19 +1,15 @@
 import { Heading, Paragraph } from '@digdir/designsystemet-react';
 import type { Enhet } from '@digdir/einnsyn-sdk';
-import { ArrowLeftIcon } from '@navikt/aksel-icons';
-import { EinLink } from '~/components/EinLink/EinLink';
+import profileStyles from '~/features/bruker/profile/ProfileForms.module.scss';
+import HeaderBreadcrumbs from '~/features/header/HeaderBreadcrumbs';
 import { getName } from '~/lib/enhet/enhet';
 import { getSettings } from '~/lib/settings/settings.server';
 import { getTranslator } from '~/lib/translation/translation.server';
-import { adminHref } from '../adminRoutes';
-import styles from './EditOrganization.module.scss';
-import EditOrganizationForm from './EditOrganizationForm';
+import { adminHref, organizationEditHref } from '../adminRoutes';
+import OrganizationSections from './OrganizationSections';
 import type { EditableEnhetstype } from './organizationFields';
 
-/**
- * The page for changing a unit: a way back, what is being changed, and the
- * form.
- */
+/** The page for changing a unit, laid out like the profile page. */
 export default async function EditOrganization({
   enhet,
   type,
@@ -28,6 +24,7 @@ export default async function EditOrganization({
     getTranslator(),
     getSettings(),
   ]);
+  const name = getName(enhet, languageCode);
   // Back to the overview, with the unit that was being changed selected
   const backHref = `${adminHref(adminEnhetId, 'organization-hierarchy')}?selected=${enhet.id}`;
 
@@ -35,17 +32,26 @@ export default async function EditOrganization({
     <div className="container-wrapper main-content">
       <div className="container-pre collapsible" />
       <div className="container">
-        <div className={styles.header}>
-          <EinLink href={backHref} className={styles.back}>
-            <ArrowLeftIcon aria-hidden="true" focusable="false" />
-            {t('admin.organization.labelPlural')}
-          </EinLink>
-          <Heading level={1} data-size="md">
-            {t('admin.organization.editTitle')}
+        <div className={profileStyles.profileContent}>
+          <HeaderBreadcrumbs
+            items={[
+              { label: t('admin.organization.labelPlural'), href: backHref },
+            ]}
+            current={{
+              label: name,
+              href: organizationEditHref(adminEnhetId, enhet.id),
+            }}
+          />
+          <Heading level={2} className="ds-heading" data-size="md">
+            {name}
           </Heading>
-          <Paragraph>{getName(enhet, languageCode)}</Paragraph>
+          <Paragraph>
+            {t(`search.enhetstype.${type}`)}
+            {enhet.orgnummer &&
+              ` · ${t('admin.organization.orgnummer')} ${enhet.orgnummer}`}
+          </Paragraph>
+          <OrganizationSections enhet={enhet} type={type} />
         </div>
-        <EditOrganizationForm enhet={enhet} type={type} backHref={backHref} />
       </div>
       <div className="container-post" />
     </div>

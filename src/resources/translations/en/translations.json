@@ -107,10 +107,13 @@
       "skalMottaKvittering": "Receive receipt",
       "teknisk": "Technical unit",
       "errors": {
-        "required": "Required field",
-        "email": "Invalid e-mail",
-        "phone": "Use only digits and spaces, optionally with a leading +"
-      }
+        "required": "$1 must be filled in",
+        "email": "$1 must be an e-mail address, for example name@kommune.no",
+        "phone": "$1 can only contain digits and spaces, optionally starting with +"
+      },
+      "requiredTag": "Required",
+      "optionalTag": "Optional",
+      "other": "Other details"
     },
     "statusMessage": {
       "label": "Status message",

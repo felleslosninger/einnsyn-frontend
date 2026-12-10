@@ -107,10 +107,13 @@
       "skalMottaKvittering": "Vuostáiváldde kvitteremiid",
       "teknisk": "Teknihkalaš ovttadat",
       "errors": {
-        "required": "Gáibiduvvon gieddi",
-        "email": "Boasttu e-poasta",
-        "phone": "Geavat dušše loguid ja gaskkaid, vejolaččat + ovddabealde"
-      }
+        "required": "$1 ferte deavdit",
+        "email": "$1 ferte leat e-poastačujuhus, ovdamearkka dihte namma@kommune.no",
+        "phone": "$1 sáhttá doallat dušše loguid ja gaskkaid, vejolaččat + ovddabealde"
+      },
+      "requiredTag": "Bákkolaš",
+      "optionalTag": "Eaktodáhtolaš",
+      "other": "Eará dieđut"
     },
     "statusMessage": {
       "label": "Doaimmadieđáhus",

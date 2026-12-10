@@ -24,6 +24,8 @@ type EinInputProps = {
   errorMessage?: string;
   label?: React.ReactNode;
   tooltip?: string;
+  /** Help text, shown between the label and the field. */
+  description?: string;
   copyToClipboard?: boolean;
   ref?: React.Ref<HTMLInputElement>;
 };
@@ -33,6 +35,7 @@ export const EinInput = ({
   errorMessage,
   label,
   tooltip,
+  description,
   copyToClipboard = false,
   ref,
   className,
@@ -105,6 +108,7 @@ export const EinInput = ({
           )}
         </Label>
       )}
+      {description && <Field.Description>{description}</Field.Description>}
       <Input {...props} ref={mergedRef} />
       {errorMessage && <ValidationMessage>{errorMessage}</ValidationMessage>}
     </Field>

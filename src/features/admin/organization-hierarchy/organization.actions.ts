@@ -3,7 +3,11 @@
 import { EInnsynError } from '@digdir/einnsyn-sdk';
 import { cachedApiClient } from '~/lib/api/api.server';
 import { logger } from '~/lib/utils/logger';
-import { type FieldErrors, parseOrganizationForm } from './organizationFields';
+import {
+  type FieldErrors,
+  type OrganizationSection,
+  parseOrganizationForm,
+} from './organizationFields';
 
 export type OrganizationActionState = {
   success?: boolean;
@@ -13,6 +17,7 @@ export type OrganizationActionState = {
 
 export async function updateOrganizationAction(
   id: string,
+  section: OrganizationSection,
   _previousState: OrganizationActionState,
   formData: FormData,
 ): Promise<OrganizationActionState> {
@@ -25,7 +30,11 @@ export async function updateOrganizationAction(
       return { apiError: '' };
     }
 
-    const { data, errors } = parseOrganizationForm(formData, enhetstype);
+    const { data, errors } = parseOrganizationForm(
+      formData,
+      enhetstype,
+      section,
+    );
     if (Object.keys(errors).length > 0) {
       return { errors };
     }
