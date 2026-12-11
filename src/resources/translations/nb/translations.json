@@ -281,7 +281,13 @@
     "follow": "Følg møtet",
     "moetedato": "Møtedato",
     "moetested": "Møtested",
-    "documents": "Møtedokumenter"
+    "documents": "Møtedokumenter",
+    "documentType": {
+      "innkalling": "Innkalling",
+      "tilleggsinnkalling": "Tilleggsinnkalling",
+      "protokoll": "Protokoll",
+      "other": "Andre dokumenter"
+    }
   },
   "moetesak": {
     "label": "Møtesak",

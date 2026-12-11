@@ -67,19 +67,17 @@
 }
 
 .documentLink {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ds-size-1);
-
   // File names often have no break opportunities.
-  span {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
+  overflow-wrap: anywhere;
+}
+
+.documentLinkIcon {
+  white-space: nowrap;
 
   svg {
-    flex-shrink: 0;
+    margin-inline-start: var(--ds-size-1);
     font-size: 1rem;
+    vertical-align: middle;
   }
 }
 

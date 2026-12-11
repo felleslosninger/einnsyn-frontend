@@ -176,8 +176,12 @@ export function DocumentLink({
       href={generateFileURL(primary)}
       className={cn('ds-link', styles.documentLink)}
     >
-      <span>{label}</span>
-      <ExternalLinkIcon aria-hidden="true" />
+      {label}
+      {/* Word joiner in a nowrap span: the icon never wraps onto a line alone. */}
+      <span className={styles.documentLinkIcon}>
+        {'\u2060'}
+        <ExternalLinkIcon aria-hidden="true" />
+      </span>
     </a>
   ) : (
     <span className={styles.documentItemTitle}>{label}</span>

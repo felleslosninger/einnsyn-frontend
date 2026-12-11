@@ -281,7 +281,13 @@
     "follow": "Follow meeting",
     "moetedato": "Meeting date",
     "moetested": "Location",
-    "documents": "Meeting documents"
+    "documents": "Meeting documents",
+    "documentType": {
+      "innkalling": "Notice of meeting",
+      "tilleggsinnkalling": "Supplementary notice",
+      "protokoll": "Minutes",
+      "other": "Other documents"
+    }
   },
   "moetesak": {
     "label": "Meeting case",

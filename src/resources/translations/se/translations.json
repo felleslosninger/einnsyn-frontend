@@ -281,7 +281,13 @@
     "follow": "Čuovo čoahkkima",
     "moetedato": "Čoahkkinbeaivi",
     "moetested": "Čoahkkinbáiki",
-    "documents": "Čoahkkindokumeanttat"
+    "documents": "Čoahkkindokumeanttat",
+    "documentType": {
+      "innkalling": "Čoahkkingohččun",
+      "tilleggsinnkalling": "Lassečoahkkingohččun",
+      "protokoll": "Beavdegirji",
+      "other": "Eará dokumeanttat"
+    }
   },
   "moetesak": {
     "label": "Čoahkkinášši",
