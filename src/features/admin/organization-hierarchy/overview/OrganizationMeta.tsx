@@ -2,6 +2,7 @@
 
 import { Tag } from '@digdir/designsystemet-react';
 import { CalendarIcon, EyeSlashIcon } from '@navikt/aksel-icons';
+import { EinMetaRow } from '~/components/EinMetaRow/EinMetaRow';
 import { useLanguageCode } from '~/hooks/useLanguageCode';
 import { useTranslation } from '~/hooks/useTranslation';
 import { dateFormat } from '~/lib/utils/dateFormat';
@@ -63,10 +64,10 @@ export default function OrganizationMeta({
   }
 
   return (
-    <div className={styles.meta}>
-      {type && <span>{type}</span>}
+    <EinMetaRow className={styles.meta}>
+      {type}
       {hidden}
       {ended}
-    </div>
+    </EinMetaRow>
   );
 }

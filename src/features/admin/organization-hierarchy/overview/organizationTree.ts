@@ -10,6 +10,7 @@ export type OrganizationNode = {
         | 'skjult'
         | 'avsluttetDato'
         | 'enhetskode'
+        | 'eFormidling'
         | 'innsynskravEpost'
         | 'kontaktpunktEpost'
         | 'kontaktpunktTelefon'

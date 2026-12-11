@@ -9,6 +9,7 @@ import {
   Label,
   Paragraph,
   Select,
+  Switch,
   ValidationMessage,
 } from '@digdir/designsystemet-react';
 import { useRouter } from 'next/navigation';
@@ -25,8 +26,9 @@ import { EinInput } from '~/components/EinInput/EinInput';
 import { EinLink } from '~/components/EinLink/EinLink';
 import { useTranslation } from '~/hooks/useTranslation';
 import FieldLabel, { useFieldLabels } from '../FieldLabel';
+import { HandteresAvField, OrderSettingsFields } from '../InnsynskravFields';
 import { addOrganizationAction } from '../organization.actions';
-import { type EditableEnhetstype, TYPE_FIELDS } from '../organizationFields';
+import { ENHET_TYPES } from '../organizationFields';
 import styles from './NewOrganizationForm.module.scss';
 
 /** The form for a new sub-unit of `parentId`. */
@@ -41,14 +43,11 @@ export default function NewOrganizationForm({
   const t = useTranslation();
   const router = useRouter();
   const summaryRef = useRef<ComponentRef<typeof ErrorSummary>>(null);
-  const [type, setType] = useState<EditableEnhetstype | ''>('');
+  const [eFormidling, setEFormidling] = useState(false);
   const [state, formAction, isPending] = useActionState(
     addOrganizationAction.bind(null, parentId),
     {},
   );
-  // Until a type is chosen, only what every type has is asked for
-  const fields = type ? TYPE_FIELDS[type] : undefined;
-
   useEffect(() => {
     if (state.id) {
       router.push(`${overviewHref}?selected=${state.id}`);
@@ -79,6 +78,8 @@ export default function NewOrganizationForm({
     kontaktpunktTelefon: fieldLabels.kontaktpunktTelefon,
     kontaktpunktAdresse: fieldLabels.kontaktpunktAdresse,
     innsynskravEpost: fieldLabels.innsynskravEpost,
+    handteresAv: t('admin.organization.handteresAv'),
+    avsluttetDato: t('admin.organization.avsluttetDato'),
   };
   type FieldName = keyof typeof labels;
 
@@ -92,7 +93,7 @@ export default function NewOrganizationForm({
   );
 
   const input = (
-    name: Exclude<FieldName, 'enhetstype'>,
+    name: Exclude<FieldName, 'enhetstype' | 'handteresAv'>,
     {
       type = 'text',
       description,
@@ -100,7 +101,7 @@ export default function NewOrganizationForm({
       required = true,
     }: {
       required?: boolean;
-      type?: 'text' | 'email' | 'tel';
+      type?: 'text' | 'email' | 'tel' | 'date';
       description?: string;
       inputMode?: 'numeric';
     } = {},
@@ -118,9 +119,10 @@ export default function NewOrganizationForm({
     />
   );
 
-  const types = (Object.keys(TYPE_FIELDS) as EditableEnhetstype[])
-    .map((value) => ({ value, label: t(`search.enhetstype.${value}`) }))
-    .sort((a, b) => a.label.localeCompare(b.label, 'no'));
+  const types = ENHET_TYPES.map((value) => ({
+    value,
+    label: t(`search.enhetstype.${value}`),
+  })).sort((a, b) => a.label.localeCompare(b.label, 'no'));
 
   return (
     // The details are the organisation's, not the user's own
@@ -136,19 +138,18 @@ export default function NewOrganizationForm({
             <Fieldset.Legend className={styles.legend}>
               {t('admin.organization.unit')}
             </Fieldset.Legend>
+            {/* First, as it decides what the rest of the form asks for */}
+            <Switch
+              name="eFormidling"
+              label={t('admin.organization.eFormidling')}
+              checked={eFormidling}
+              onChange={(event) => setEFormidling(event.target.checked)}
+            />
             <Field>
               <Label>
                 <FieldLabel label={labels.enhetstype} required />
               </Label>
-              <Select
-                id={fieldId('enhetstype')}
-                name="enhetstype"
-                required
-                value={type}
-                onChange={(event) =>
-                  setType(event.target.value as EditableEnhetstype | '')
-                }
-              >
+              <Select id={fieldId('enhetstype')} name="enhetstype" required>
                 <Select.Option value="">
                   {t('admin.organization.chooseType')}
                 </Select.Option>
@@ -163,11 +164,11 @@ export default function NewOrganizationForm({
               )}
             </Field>
             {input('orgnummer', {
-              required: false,
+              required: eFormidling,
               inputMode: 'numeric',
               description: t('admin.organization.orgnummerHint'),
             })}
-            {fields?.enhetskode && input('enhetskode')}
+            {input('enhetskode')}
           </Fieldset>
         </Card.Block>
 
@@ -189,13 +190,34 @@ export default function NewOrganizationForm({
               {t('admin.organization.contact')}
             </Fieldset.Legend>
             {input('kontaktpunktEpost', { type: 'email' })}
-            {fields?.contact && (
-              <>
-                {input('kontaktpunktTelefon', { type: 'tel' })}
-                {input('kontaktpunktAdresse')}
-              </>
-            )}
-            {input('innsynskravEpost', { type: 'email' })}
+            {input('kontaktpunktTelefon', { type: 'tel' })}
+            {input('kontaktpunktAdresse')}
+          </Fieldset>
+        </Card.Block>
+
+        <Card.Block>
+          <Fieldset className={styles.group}>
+            <Fieldset.Legend className={styles.legend}>
+              {t('admin.organization.innsynskrav')}
+            </Fieldset.Legend>
+            {input('innsynskravEpost', {
+              type: 'email',
+              required: eFormidling,
+              description: eFormidling
+                ? t('admin.organization.innsynskravEpostReserveHint')
+                : undefined,
+            })}
+            <HandteresAvField id={fieldId('handteresAv')} />
+            {eFormidling && <OrderSettingsFields />}
+          </Fieldset>
+        </Card.Block>
+
+        <Card.Block>
+          <Fieldset className={styles.group}>
+            <Fieldset.Legend className={styles.legend}>
+              {t('admin.organization.other')}
+            </Fieldset.Legend>
+            {input('avsluttetDato', { type: 'date', required: false })}
           </Fieldset>
         </Card.Block>
       </Card>
@@ -225,11 +247,12 @@ export default function NewOrganizationForm({
       )}
 
       <div className={styles.buttons}>
-        <EinButton type="submit" disabled={isPending}>
+        {/* Still disabled once created, while the overview loads */}
+        <EinButton type="submit" disabled={isPending || !!state.id}>
           {t('admin.organization.create')}
         </EinButton>
         <EinButton asChild variant="secondary">
-          <EinLink unstyled href={overviewHref}>
+          <EinLink unstyled href={`${overviewHref}?selected=${parentId}`}>
             {t('common.cancel')}
           </EinLink>
         </EinButton>

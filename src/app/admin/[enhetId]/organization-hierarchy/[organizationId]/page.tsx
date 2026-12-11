@@ -22,10 +22,12 @@ export default async function EditOrganizationPage({
   const { enhetId, organizationId } = await params;
   const apiClient = await cachedApiClient();
 
-  const enhet = await apiClient.enhet.get(organizationId).catch((error) => {
-    logger.warn('Failed to fetch organization', error);
-    notFound();
-  });
+  const enhet = await apiClient.enhet
+    .get(organizationId, { expand: ['handteresAv'] })
+    .catch((error) => {
+      logger.warn('Failed to fetch organization', error);
+      notFound();
+    });
   // Dummy units only structure the tree, and have nothing to change
   if (enhet.enhetstype === 'DUMMYENHET') {
     notFound();

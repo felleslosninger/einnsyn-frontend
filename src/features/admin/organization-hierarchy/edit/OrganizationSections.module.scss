@@ -1,10 +1,4 @@
-// The rest of the layout is the profile page's own. This is for what differs:
-// a part here holds several values.
-.icon {
-  display: inline-flex;
-  font-size: 1.5rem;
-}
-
+// A part here holds several values
 .values {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

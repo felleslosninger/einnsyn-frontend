@@ -3,6 +3,12 @@
 
 $duration: 350ms;
 
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
 // Mirrors the journalpost list: icon nodes on a rail, with a card per row
 .tree {
   --org-node-size: var(--ds-size-10);
@@ -28,12 +34,6 @@ $railWidth: 2px;
 $cornerRadius: var(--ds-size-1);
 $rail: $railWidth solid var(--ds-color-neutral-border-subtle);
 $railLeft: calc((var(--org-node-size) - #{$railWidth}) / 2);
-
-.list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
 
 .branch {
   position: relative;

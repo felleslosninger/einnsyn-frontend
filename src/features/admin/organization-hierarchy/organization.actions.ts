@@ -29,17 +29,20 @@ export async function updateOrganizationAction(
   const apiClient = await cachedApiClient();
 
   try {
-    // The type decides which fields are required, so it isn't taken from the form
-    const { enhetstype } = await apiClient.enhet.get(id);
-    if (enhetstype === 'DUMMYENHET') {
+    const current = await apiClient.enhet.get(id);
+    if (current.enhetstype === 'DUMMYENHET') {
       return { apiError: '' };
     }
 
-    const { data, errors } = parseOrganizationForm(
-      formData,
-      enhetstype,
-      section,
-    );
+    const { data, errors } = parseOrganizationForm(formData, section);
+    // The API can change these, but not remove them
+    if (section === 'innsynskrav') {
+      for (const name of ['orgnummer', 'handteresAv'] as const) {
+        if (current[name] && !data[name]) {
+          errors[name] ??= 'cannotRemove';
+        }
+      }
+    }
     if (Object.keys(errors).length > 0) {
       return { errors };
     }
@@ -48,6 +51,9 @@ export async function updateOrganizationAction(
     return { success: true };
   } catch (error) {
     logger.warn('Failed to update organization', error);
+    if (error instanceof ConflictError) {
+      return { errors: { orgnummer: 'orgnummerTaken' } };
+    }
     return { apiError: error instanceof EInnsynError ? error.message : '' };
   }
 }
@@ -75,6 +81,33 @@ export async function addOrganizationAction(
     if (error instanceof ConflictError) {
       return { errors: { orgnummer: 'orgnummerTaken' } };
     }
+    return { apiError: error instanceof EInnsynError ? error.message : '' };
+  }
+}
+
+export async function deleteOrganizationAction(
+  id: string,
+): Promise<OrganizationActionState> {
+  try {
+    const apiClient = await cachedApiClient();
+    await apiClient.enhet.delete(id);
+    return { success: true };
+  } catch (error) {
+    logger.warn('Failed to delete organization', error);
+    return { apiError: error instanceof EInnsynError ? error.message : '' };
+  }
+}
+
+export async function setOrganizationHiddenAction(
+  id: string,
+  hidden: boolean,
+): Promise<OrganizationActionState> {
+  try {
+    const apiClient = await cachedApiClient();
+    await apiClient.enhet.update(id, { skjult: hidden });
+    return { success: true };
+  } catch (error) {
+    logger.warn('Failed to change organization visibility', error);
     return { apiError: error instanceof EInnsynError ? error.message : '' };
   }
 }

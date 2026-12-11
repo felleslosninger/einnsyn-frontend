@@ -27,22 +27,10 @@ const contact = {
 };
 
 describe('parseOrganizationForm', () => {
-  test('a sub-unit needs its names, contact point and unit code', () => {
-    const { data, errors } = parseOrganizationForm(
-      form({ ...names, ...contact, enhetskode: 'OPPV' }),
-      'AVDELING',
-    );
+  const complete = { ...names, ...contact, enhetskode: 'OPPV' };
 
-    assert.deepStrictEqual(errors, {});
-    assert.strictEqual(data.navn, 'Oppvekst');
-    assert.strictEqual(data.enhetskode, 'OPPV');
-    assert.strictEqual(data.kontaktpunktEpost, 'post@eksempel.no');
-  });
-
-  test('reports each missing required field', () => {
-    const { errors } = parseOrganizationForm(form({}), 'AVDELING');
-
-    assert.deepStrictEqual(errors, {
+  test('needs the names, contact point and unit code', () => {
+    assert.deepStrictEqual(parseOrganizationForm(form({})).errors, {
       navn: 'required',
       navnNynorsk: 'required',
       navnEngelsk: 'required',
@@ -57,119 +45,69 @@ describe('parseOrganizationForm', () => {
   test('trims what was typed, so spaces alone count as missing', () => {
     const { data, errors } = parseOrganizationForm(
       form({ ...names, navn: '  Oppvekst  ', navnEngelsk: '   ' }),
-      'ADMINISTRATIVENHET',
+      'names',
     );
 
     assert.strictEqual(data.navn, 'Oppvekst');
-    assert.strictEqual(errors.navnEngelsk, 'required');
+    assert.deepStrictEqual(errors, { navnEngelsk: 'required' });
   });
 
-  test('checks the e-mail address and the phone number', () => {
+  test('checks the e-mail addresses and the phone number', () => {
     const { errors } = parseOrganizationForm(
       form({
-        ...names,
-        ...contact,
-        enhetskode: 'OPPV',
+        ...complete,
         kontaktpunktEpost: 'ikke-en-epost',
         kontaktpunktTelefon: 'ring meg',
+        innsynskravEpost: 'feil',
       }),
-      'AVDELING',
     );
 
     assert.deepStrictEqual(errors, {
       kontaktpunktEpost: 'email',
       kontaktpunktTelefon: 'phone',
+      innsynskravEpost: 'email',
     });
   });
 
-  test('the e-mail for access requests is optional on a sub-unit, but checked', () => {
-    const base = { ...names, ...contact, enhetskode: 'OPPV' };
-
-    assert.deepStrictEqual(
-      parseOrganizationForm(form(base), 'SEKSJON').errors,
-      {},
-    );
-    assert.deepStrictEqual(
-      parseOrganizationForm(
-        form({ ...base, innsynskravEpost: 'feil' }),
-        'SEKSJON',
-      ).errors,
-      { innsynskravEpost: 'email' },
-    );
-  });
-
-  test('a main unit must have an e-mail for access requests, and no unit code', () => {
-    const base = { ...names, ...contact, enhetskode: 'IKKE-SENDT' };
-    const { data, errors } = parseOrganizationForm(form(base), 'KOMMUNE');
-
-    assert.deepStrictEqual(errors, { innsynskravEpost: 'required' });
-    assert.strictEqual('enhetskode' in data, false);
-  });
-
-  test('a main unit sends its order settings', () => {
-    const { data, errors } = parseOrganizationForm(
-      form({
-        ...names,
-        ...contact,
-        innsynskravEpost: 'innsyn@eksempel.no',
-        orderXmlVersjon: '2',
-        skalKonvertereId: 'on',
-      }),
-      'KOMMUNE',
-    );
+  test('without eFormidling, nothing about access requests is required', () => {
+    const { data, errors } = parseOrganizationForm(form({}), 'innsynskrav');
 
     assert.deepStrictEqual(errors, {});
-    assert.strictEqual(data.orderXmlVersjon, 2);
-    assert.strictEqual(data.skalKonvertereId, true);
-    // An unchecked box is not in the form, and means false
-    assert.strictEqual(data.skalMottaKvittering, false);
+    assert.deepStrictEqual(data, { eFormidling: false, innsynskravEpost: '' });
   });
 
-  test('leaves out the fields the type does not have', () => {
-    const { data, errors } = parseOrganizationForm(
-      form({
-        ...names,
-        ...contact,
-        enhetskode: 'OPPV',
-        innsynskravEpost: 'innsyn@eksempel.no',
-      }),
-      'ADMINISTRATIVENHET',
+  test('with eFormidling, needs an organisation number and an e-mail', () => {
+    const { errors } = parseOrganizationForm(
+      form({ eFormidling: 'on' }),
+      'innsynskrav',
     );
 
-    assert.deepStrictEqual(errors, {});
-    assert.strictEqual('kontaktpunktEpost' in data, false);
-    assert.strictEqual('innsynskravEpost' in data, false);
-    assert.strictEqual(data.enhetskode, 'OPPV');
+    assert.deepStrictEqual(errors, {
+      innsynskravEpost: 'required',
+      orgnummer: 'required',
+    });
   });
 
   test('only sends an end date when there is one', () => {
-    const base = { ...names, ...contact, enhetskode: 'OPPV' };
-
     assert.strictEqual(
-      'avsluttetDato' in parseOrganizationForm(form(base), 'AVDELING').data,
+      'avsluttetDato' in parseOrganizationForm(form(complete)).data,
       false,
     );
     assert.strictEqual(
-      parseOrganizationForm(
-        form({ ...base, avsluttetDato: '2026-12-31' }),
-        'AVDELING',
-      ).data.avsluttetDato,
+      parseOrganizationForm(form({ ...complete, avsluttetDato: '2026-12-31' }))
+        .data.avsluttetDato,
       '2026-12-31',
     );
   });
 
   test('with a section, reads and checks only its fields', () => {
-    const names_ = parseOrganizationForm(form(names), 'KOMMUNE', 'names');
+    const names_ = parseOrganizationForm(form(names), 'names');
     assert.deepStrictEqual(names_.errors, {});
     assert.deepStrictEqual(Object.keys(names_.data), Object.keys(names));
 
-    // Saving another section must not untick the boxes it doesn't show
-    const other = parseOrganizationForm(
-      form({ avsluttetDato: '2026-12-31' }),
-      'KOMMUNE',
-      'other',
-    );
-    assert.deepStrictEqual(other.data, { avsluttetDato: '2026-12-31' });
+    // Saving another section must not turn off what it doesn't show
+    const other = parseOrganizationForm(form({ enhetskode: 'OPPV' }), 'other');
+    assert.deepStrictEqual(other.data, { enhetskode: 'OPPV' });
   });
 });
 
@@ -197,20 +135,58 @@ describe('parseNewOrganizationForm', () => {
     });
   });
 
-  test('needs both e-mail addresses, even where editing does not', () => {
+  test('asks for the same whatever the type', () => {
+    const { errors } = parseNewOrganizationForm(
+      form({ enhetstype: 'ADMINISTRATIVENHET' }),
+    );
+
+    assert.deepStrictEqual(Object.keys(errors), [
+      ...Object.keys(names),
+      ...Object.keys(contact),
+      'enhetskode',
+    ]);
+  });
+
+  test('with eFormidling, needs an organisation number and an e-mail', () => {
     const { errors } = parseNewOrganizationForm(
       form({
-        ...names,
-        enhetstype: 'ADMINISTRATIVENHET',
-        enhetskode: 'OPPV',
-        orgnummer: '999999999',
+        ...unit,
+        orgnummer: '',
+        innsynskravEpost: '',
+        eFormidling: 'on',
       }),
     );
 
     assert.deepStrictEqual(errors, {
-      kontaktpunktEpost: 'required',
       innsynskravEpost: 'required',
+      orgnummer: 'required',
     });
+  });
+
+  test('without eFormidling, both can be left out, and are not sent', () => {
+    const { data, errors } = parseNewOrganizationForm(
+      form({ ...unit, orgnummer: '', innsynskravEpost: '' }),
+    );
+
+    assert.deepStrictEqual(errors, {});
+    assert.strictEqual('orgnummer' in data, false);
+    assert.strictEqual('innsynskravEpost' in data, false);
+  });
+
+  test('sends the eFormidling settings only with eFormidling', () => {
+    const settings = { orderXmlVersjon: '2', skalKonvertereId: 'on' };
+    const on = parseNewOrganizationForm(
+      form({ ...unit, ...settings, eFormidling: 'on' }),
+    ).data;
+    const off = parseNewOrganizationForm(form({ ...unit, ...settings })).data;
+
+    assert.strictEqual(on.eFormidling, true);
+    assert.strictEqual(on.orderXmlVersjon, 2);
+    assert.strictEqual(on.skalKonvertereId, true);
+    assert.strictEqual(on.skalMottaKvittering, false);
+    assert.strictEqual(off.eFormidling, false);
+    assert.strictEqual('orderXmlVersjon' in off, false);
+    assert.strictEqual('skalKonvertereId' in off, false);
   });
 
   test('needs an organisation number of nine digits', () => {
@@ -219,14 +195,5 @@ describe('parseNewOrganizationForm', () => {
     );
 
     assert.deepStrictEqual(errors, { orgnummer: 'orgnummer' });
-  });
-
-  test('the organisation number can be left out, and is then not sent', () => {
-    const { data, errors } = parseNewOrganizationForm(
-      form({ ...unit, orgnummer: '' }),
-    );
-
-    assert.deepStrictEqual(errors, {});
-    assert.strictEqual('orgnummer' in data, false);
   });
 });

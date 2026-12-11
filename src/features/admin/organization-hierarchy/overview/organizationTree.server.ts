@@ -27,6 +27,7 @@ export async function getOrganizationTree(
       skjult: enhet.skjult,
       avsluttetDato: enhet.avsluttetDato,
       enhetskode: enhet.enhetskode,
+      eFormidling: enhet.eFormidling,
       innsynskravEpost: enhet.innsynskravEpost,
       kontaktpunktEpost: enhet.kontaktpunktEpost,
       kontaktpunktTelefon: enhet.kontaktpunktTelefon,

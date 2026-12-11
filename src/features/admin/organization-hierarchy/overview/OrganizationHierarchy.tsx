@@ -10,6 +10,7 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import EntityPageLayout from '~/features/entities/common/EntityPageLayout';
 import { useLanguageCode } from '~/hooks/useLanguageCode';
 import { useTranslation } from '~/hooks/useTranslation';
+import pageStyles from '../organizationPage.module.scss';
 import styles from './OrganizationHierarchy.module.scss';
 import OrganizationList from './OrganizationList';
 import { OrganizationKind, OrganizationSidebar } from './OrganizationSidebar';
@@ -60,7 +61,7 @@ export default function OrganizationHierarchy({
   };
 
   return (
-    <>
+    <div className={pageStyles.page}>
       <div className="container-wrapper main-content">
         <div className="container-pre collapsible" />
         <div className="container">
@@ -80,7 +81,12 @@ export default function OrganizationHierarchy({
       <EntityPageLayout
         contentAtKind
         kind={<OrganizationKind enhet={selected.enhet} />}
-        sidebar={<OrganizationSidebar enhet={selected.enhet} />}
+        sidebar={
+          <OrganizationSidebar
+            node={selected}
+            isRoot={selected.enhet.id === root.enhet.id}
+          />
+        }
       >
         <Search className={styles.filter} data-size="sm">
           <Search.Input
@@ -97,12 +103,12 @@ export default function OrganizationHierarchy({
         )}
 
         <OrganizationList
-          root={visibleRoot}
+          nodes={[visibleRoot]}
           search={deferredFilter}
           selectedId={selected.enhet.id}
           onSelect={select}
         />
       </EntityPageLayout>
-    </>
+    </div>
   );
 }

@@ -14,42 +14,22 @@ import type { OrganizationNode } from './organizationTree';
  * like the journalposts of a saksmappe. Selecting one is up to the caller.
  */
 export default function OrganizationList({
-  root,
-  search,
-  selectedId,
-  onSelect,
-}: {
-  root: OrganizationNode;
-  /** Marked in the names. */
-  search: string;
-  selectedId: string;
-  onSelect: (id: string) => void;
-}) {
-  return (
-    <div className={styles.tree}>
-      <Branches
-        nodes={[root]}
-        search={search}
-        selectedId={selectedId}
-        onSelect={onSelect}
-      />
-    </div>
-  );
-}
-
-function Branches({
   nodes,
   search,
   selectedId,
   onSelect,
+  nested = false,
 }: {
   nodes: OrganizationNode[];
+  /** Marked in the names. */
   search: string;
   selectedId: string;
   onSelect: (id: string) => void;
+  /** Set on the lists of sub-units. */
+  nested?: boolean;
 }) {
   return (
-    <ul className={styles.list}>
+    <ul className={cn(styles.list, { [styles.tree]: !nested })}>
       {nodes.map((node) => (
         <li
           key={node.enhet.id}
@@ -64,11 +44,12 @@ function Branches({
             onSelect={onSelect}
           />
           {node.children.length > 0 && (
-            <Branches
+            <OrganizationList
               nodes={node.children}
               search={search}
               selectedId={selectedId}
               onSelect={onSelect}
+              nested
             />
           )}
         </li>

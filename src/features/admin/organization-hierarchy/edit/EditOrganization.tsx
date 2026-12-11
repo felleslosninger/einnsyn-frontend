@@ -5,8 +5,10 @@ import HeaderBreadcrumbs from '~/features/header/HeaderBreadcrumbs';
 import { getName } from '~/lib/enhet/enhet';
 import { getSettings } from '~/lib/settings/settings.server';
 import { getTranslator } from '~/lib/translation/translation.server';
+import cn from '~/lib/utils/className';
 import { adminHref, organizationEditHref } from '../../adminRoutes';
 import type { EditableEnhetstype } from '../organizationFields';
+import pageStyles from '../organizationPage.module.scss';
 import OrganizationSections from './OrganizationSections';
 
 /** The page for changing a unit, laid out like the profile page. */
@@ -29,7 +31,7 @@ export default async function EditOrganization({
   const backHref = `${adminHref(adminEnhetId, 'organization-hierarchy')}?selected=${enhet.id}`;
 
   return (
-    <div className="container-wrapper main-content">
+    <div className={cn('container-wrapper main-content', pageStyles.page)}>
       <div className="container-pre collapsible" />
       <div className="container">
         <div className={profileStyles.profileContent}>
@@ -50,7 +52,7 @@ export default async function EditOrganization({
             {enhet.orgnummer &&
               ` · ${t('admin.organization.orgnummer')} ${enhet.orgnummer}`}
           </Paragraph>
-          <OrganizationSections enhet={enhet} type={type} />
+          <OrganizationSections enhet={enhet} />
         </div>
       </div>
       <div className="container-post" />
