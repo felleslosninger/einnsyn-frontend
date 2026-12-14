@@ -7,6 +7,7 @@ import {
   Search,
 } from '@digdir/designsystemet-react';
 import { useDeferredValue, useMemo, useState } from 'react';
+import { useNavigation } from '~/components/NavigationProvider/NavigationProvider';
 import EntityPageLayout from '~/features/entities/common/EntityPageLayout';
 import { useLanguageCode } from '~/hooks/useLanguageCode';
 import { useTranslation } from '~/hooks/useTranslation';
@@ -17,6 +18,7 @@ import { OrganizationKind, OrganizationSidebar } from './OrganizationSidebar';
 import {
   filterTree,
   findNode,
+  findParent,
   type OrganizationNode,
   sortTree,
 } from './organizationTree';
@@ -31,6 +33,7 @@ export default function OrganizationHierarchy({
 }) {
   const t = useTranslation();
   const languageCode = useLanguageCode();
+  const navigation = useNavigation();
   const [filter, setFilter] = useState('');
   const deferredFilter = useDeferredValue(filter);
   const [selectedId, setSelectedId] = useState(
@@ -60,6 +63,17 @@ export default function OrganizationHierarchy({
     );
   };
 
+  const handleDeleted = () => {
+    const parent = findParent(root, selected.enhet.id);
+    // With the organisation itself gone, its pages have nothing to show
+    if (!parent) {
+      navigation.push('/');
+      return;
+    }
+    select(parent.enhet.id);
+    navigation.refresh();
+  };
+
   return (
     <div className={pageStyles.page}>
       <div className="container-wrapper main-content">
@@ -82,10 +96,7 @@ export default function OrganizationHierarchy({
         contentAtKind
         kind={<OrganizationKind enhet={selected.enhet} />}
         sidebar={
-          <OrganizationSidebar
-            node={selected}
-            isRoot={selected.enhet.id === root.enhet.id}
-          />
+          <OrganizationSidebar node={selected} onDeleted={handleDeleted} />
         }
       >
         <Search className={styles.filter} data-size="sm">

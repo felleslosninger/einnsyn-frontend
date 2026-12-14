@@ -101,9 +101,9 @@ describe('parseOrganizationForm', () => {
   });
 
   test('with a section, reads and checks only its fields', () => {
-    const names_ = parseOrganizationForm(form(names), 'names');
-    assert.deepStrictEqual(names_.errors, {});
-    assert.deepStrictEqual(Object.keys(names_.data), Object.keys(names));
+    const namesOnly = parseOrganizationForm(form(names), 'names');
+    assert.deepStrictEqual(namesOnly.errors, {});
+    assert.deepStrictEqual(Object.keys(namesOnly.data), Object.keys(names));
 
     // Saving another section must not turn off what it doesn't show
     const other = parseOrganizationForm(form({ enhetskode: 'OPPV' }), 'other');
@@ -129,8 +129,13 @@ describe('parseNewOrganizationForm', () => {
     assert.strictEqual(data.orgnummer, '999999999');
   });
 
-  test('asks for a type first', () => {
-    assert.deepStrictEqual(parseNewOrganizationForm(form({})).errors, {
+  test('asks for the type along with the other fields', () => {
+    const { errors } = parseNewOrganizationForm(
+      form({ ...unit, enhetstype: '', navn: '' }),
+    );
+
+    assert.deepStrictEqual(errors, {
+      navn: 'required',
       enhetstype: 'required',
     });
   });

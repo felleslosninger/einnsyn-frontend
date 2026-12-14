@@ -1,10 +1,6 @@
 'use server';
 
-import {
-  ConflictError,
-  EInnsynError,
-  type EnhetRequest,
-} from '@digdir/einnsyn-sdk';
+import { ConflictError, type EnhetRequest } from '@digdir/einnsyn-sdk';
 import { cachedApiClient } from '~/lib/api/api.server';
 import { logger } from '~/lib/utils/logger';
 import {
@@ -16,8 +12,17 @@ import {
 
 export type OrganizationActionState = {
   success?: boolean;
+  /** The API refused the change, for a reason the fields don't show. */
+  failed?: boolean;
   errors?: FieldErrors;
-  apiError?: string;
+};
+
+/** The fields the API can change, but not remove, by the section they are in. */
+const KEPT_FIELDS: Partial<
+  Record<OrganizationSection, ('orgnummer' | 'handteresAv' | 'avsluttetDato')[]>
+> = {
+  innsynskrav: ['orgnummer', 'handteresAv'],
+  other: ['avsluttetDato'],
 };
 
 export async function updateOrganizationAction(
@@ -31,16 +36,13 @@ export async function updateOrganizationAction(
   try {
     const current = await apiClient.enhet.get(id);
     if (current.enhetstype === 'DUMMYENHET') {
-      return { apiError: '' };
+      return { failed: true };
     }
 
     const { data, errors } = parseOrganizationForm(formData, section);
-    // The API can change these, but not remove them
-    if (section === 'innsynskrav') {
-      for (const name of ['orgnummer', 'handteresAv'] as const) {
-        if (current[name] && !data[name]) {
-          errors[name] ??= 'cannotRemove';
-        }
+    for (const name of KEPT_FIELDS[section] ?? []) {
+      if (current[name] && !data[name]) {
+        errors[name] ??= 'cannotRemove';
       }
     }
     if (Object.keys(errors).length > 0) {
@@ -50,11 +52,11 @@ export async function updateOrganizationAction(
     await apiClient.enhet.update(id, data);
     return { success: true };
   } catch (error) {
-    logger.warn('Failed to update organization', error);
+    logger.error('Failed to update organization', error);
     if (error instanceof ConflictError) {
       return { errors: { orgnummer: 'orgnummerTaken' } };
     }
-    return { apiError: error instanceof EInnsynError ? error.message : '' };
+    return { failed: true };
   }
 }
 
@@ -76,12 +78,12 @@ export async function addOrganizationAction(
     );
     return { success: true, id: enhet.id };
   } catch (error) {
-    logger.warn('Failed to add organization', error);
+    logger.error('Failed to add organization', error);
     // The organisation number is the one value that has to be unique
     if (error instanceof ConflictError) {
       return { errors: { orgnummer: 'orgnummerTaken' } };
     }
-    return { apiError: error instanceof EInnsynError ? error.message : '' };
+    return { failed: true };
   }
 }
 
@@ -93,8 +95,8 @@ export async function deleteOrganizationAction(
     await apiClient.enhet.delete(id);
     return { success: true };
   } catch (error) {
-    logger.warn('Failed to delete organization', error);
-    return { apiError: error instanceof EInnsynError ? error.message : '' };
+    logger.error('Failed to delete organization', error);
+    return { failed: true };
   }
 }
 
@@ -107,7 +109,7 @@ export async function setOrganizationHiddenAction(
     await apiClient.enhet.update(id, { skjult: hidden });
     return { success: true };
   } catch (error) {
-    logger.warn('Failed to change organization visibility', error);
-    return { apiError: error instanceof EInnsynError ? error.message : '' };
+    logger.error('Failed to change organization visibility', error);
+    return { failed: true };
   }
 }

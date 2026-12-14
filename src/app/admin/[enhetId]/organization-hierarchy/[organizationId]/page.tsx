@@ -33,11 +33,5 @@ export default async function EditOrganizationPage({
     notFound();
   }
 
-  return (
-    <EditOrganization
-      enhet={enhet}
-      type={enhet.enhetstype}
-      adminEnhetId={enhetId}
-    />
-  );
+  return <EditOrganization enhet={enhet} adminEnhetId={enhetId} />;
 }

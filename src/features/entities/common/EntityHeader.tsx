@@ -15,19 +15,24 @@ export type EntityMetaItem = {
  */
 export default function EntityHeader({
   title,
+  headingLevel = 1,
   status,
   meta = [],
 }: {
   title: ReactNode;
+  /** 2 where the page has a heading of its own above. */
+  headingLevel?: 1 | 2;
   /** Shown between the title and the metadata. */
   status?: ReactNode;
   meta?: readonly EntityMetaItem[];
 }) {
+  const Title = headingLevel === 1 ? 'h1' : 'h2';
+
   return (
     <header className={styles.entityHeader}>
-      <h1 className={cn('ds-heading', styles.title)} data-size="sm">
+      <Title className={cn('ds-heading', styles.title)} data-size="sm">
         {title}
-      </h1>
+      </Title>
 
       {status}
 

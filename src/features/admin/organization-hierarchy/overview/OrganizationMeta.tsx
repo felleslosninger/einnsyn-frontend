@@ -9,22 +9,14 @@ import { dateFormat } from '~/lib/utils/dateFormat';
 import styles from './OrganizationMeta.module.scss';
 import type { OrganizationNode } from './organizationTree';
 
-/**
- * A unit's type and status. As tags, only the status shows, for where the type
- * is shown already.
- */
-export default function OrganizationMeta({
-  enhet,
-  asTags = false,
-}: {
-  enhet: OrganizationNode['enhet'];
-  asTags?: boolean;
-}) {
+type Enhet = OrganizationNode['enhet'];
+
+/** A unit's type and status, on one line. */
+export default function OrganizationMeta({ enhet }: { enhet: Enhet }) {
   const t = useTranslation();
-  const languageCode = useLanguageCode();
   // Dummy units only structure the tree, so they have no type to show
   const type =
-    !asTags && enhet.enhetstype !== 'DUMMYENHET'
+    enhet.enhetstype !== 'DUMMYENHET'
       ? t(`search.enhetstype.${enhet.enhetstype}`)
       : undefined;
 
@@ -32,42 +24,62 @@ export default function OrganizationMeta({
     return null;
   }
 
-  const hidden = enhet.skjult && (
+  return (
+    <EinMetaRow className={styles.meta}>
+      {type}
+      {enhet.skjult && <Hidden />}
+      {enhet.avsluttetDato && <Ended date={enhet.avsluttetDato} />}
+    </EinMetaRow>
+  );
+}
+
+/** A unit's status as tags, for where its type is shown already. */
+export function OrganizationStatusTags({ enhet }: { enhet: Enhet }) {
+  if (!enhet.skjult && !enhet.avsluttetDato) {
+    return null;
+  }
+
+  return (
+    <div className={styles.tags}>
+      {enhet.skjult && (
+        <Tag data-color="neutral" data-size="sm">
+          <Hidden />
+        </Tag>
+      )}
+      {enhet.avsluttetDato && (
+        <Tag data-color="neutral" data-size="sm">
+          <Ended date={enhet.avsluttetDato} withIcon />
+        </Tag>
+      )}
+    </div>
+  );
+}
+
+function Hidden() {
+  const t = useTranslation();
+
+  return (
     <span className={styles.withIcon}>
       <EyeSlashIcon aria-hidden="true" focusable="false" />
       {t('admin.organization.hidden')}
     </span>
   );
-  const ended = enhet.avsluttetDato && (
-    <span className={styles.withIcon}>
-      {asTags && <CalendarIcon aria-hidden="true" focusable="false" />}
-      {t('admin.organization.avsluttetDato')}{' '}
-      {dateFormat(enhet.avsluttetDato, languageCode)}
-    </span>
-  );
+}
 
-  if (asTags) {
-    return (
-      <div className={styles.tags}>
-        {hidden && (
-          <Tag data-color="neutral" data-size="sm">
-            {hidden}
-          </Tag>
-        )}
-        {ended && (
-          <Tag data-color="neutral" data-size="sm">
-            {ended}
-          </Tag>
-        )}
-      </div>
-    );
-  }
+function Ended({
+  date,
+  withIcon = false,
+}: {
+  date: string;
+  withIcon?: boolean;
+}) {
+  const t = useTranslation();
+  const languageCode = useLanguageCode();
 
   return (
-    <EinMetaRow className={styles.meta}>
-      {type}
-      {hidden}
-      {ended}
-    </EinMetaRow>
+    <span className={styles.withIcon}>
+      {withIcon && <CalendarIcon aria-hidden="true" focusable="false" />}
+      {t('admin.organization.avsluttetDato')} {dateFormat(date, languageCode)}
+    </span>
   );
 }

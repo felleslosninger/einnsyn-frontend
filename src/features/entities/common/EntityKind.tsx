@@ -31,13 +31,33 @@ export default function EntityKind({ entity }: { entity: Entity }) {
   const { icon, labelKey } = kinds[entity.entity];
 
   return (
-    <div
-      className={cn(styles.kind, styles[`kind-${entity.entity.toLowerCase()}`])}
-    >
+    <KindLabel
+      icon={icon}
+      label={t(labelKey)}
+      className={styles[`kind-${entity.entity.toLowerCase()}`]}
+    />
+  );
+}
+
+/**
+ * The icon and label on their own, for what is not one of the entities above.
+ * `className` sets `--ein-kind-color`, the icon's background.
+ */
+export function KindLabel({
+  icon,
+  label,
+  className,
+}: {
+  icon: ReactNode;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <div className={cn(styles.kind, className)}>
       <span className={styles.kindIcon} aria-hidden="true">
         {icon}
       </span>
-      <span className={styles.kindLabel}>{t(labelKey)}</span>
+      <span className={styles.kindLabel}>{label}</span>
     </div>
   );
 }

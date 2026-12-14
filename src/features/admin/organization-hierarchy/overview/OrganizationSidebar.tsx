@@ -9,15 +9,14 @@ import { useParams } from 'next/navigation';
 import { EinButton } from '~/components/EinButton/EinButton';
 import { EinLink } from '~/components/EinLink/EinLink';
 import EntityHeader from '~/features/entities/common/EntityHeader';
-import kindStyles from '~/features/entities/common/EntityKind.module.scss';
+import { KindLabel } from '~/features/entities/common/EntityKind';
 import { useLanguageCode } from '~/hooks/useLanguageCode';
 import { useTranslation } from '~/hooks/useTranslation';
 import { getName } from '~/lib/enhet/enhet';
-import cn from '~/lib/utils/className';
 import { organizationEditHref, organizationNewHref } from '../../adminRoutes';
 import DeleteOrganizationButton from './DeleteOrganizationButton';
 import HideOrganizationButton from './HideOrganizationButton';
-import OrganizationMeta from './OrganizationMeta';
+import { OrganizationStatusTags } from './OrganizationMeta';
 import styles from './OrganizationSidebar.module.scss';
 import type { OrganizationNode } from './organizationTree';
 
@@ -28,26 +27,25 @@ export function OrganizationKind({ enhet }: { enhet: Enhet }) {
   const t = useTranslation();
 
   return (
-    <div className={cn(kindStyles.kind, styles.kind)}>
-      <span className={kindStyles.kindIcon} aria-hidden="true">
-        <Buildings3Icon />
-      </span>
-      <span className={kindStyles.kindLabel}>
-        {enhet.enhetstype === 'DUMMYENHET'
+    <KindLabel
+      icon={<Buildings3Icon />}
+      label={
+        enhet.enhetstype === 'DUMMYENHET'
           ? t('admin.organization.label')
-          : t(`search.enhetstype.${enhet.enhetstype}`)}
-      </span>
-    </div>
+          : t(`search.enhetstype.${enhet.enhetstype}`)
+      }
+      className={styles.kind}
+    />
   );
 }
 
 /** The unit's details and what can be done with it. */
 export function OrganizationSidebar({
   node: { enhet, children },
-  isRoot,
+  onDeleted,
 }: {
   node: OrganizationNode;
-  isRoot: boolean;
+  onDeleted: () => void;
 }) {
   const languageCode = useLanguageCode();
   const fields = useOrganizationFields(enhet);
@@ -58,14 +56,15 @@ export function OrganizationSidebar({
     <div className={styles.sidebar}>
       <EntityHeader
         title={getName(enhet, languageCode)}
-        status={<OrganizationMeta enhet={enhet} asTags />}
+        headingLevel={2}
+        status={<OrganizationStatusTags enhet={enhet} />}
         meta={editable ? fields : []}
       />
       {editable && (
         <OrganizationActions
           enhet={enhet}
-          isRoot={isRoot}
           hasSubUnits={children.length > 0}
+          onDeleted={onDeleted}
         />
       )}
     </div>
@@ -95,12 +94,12 @@ function useOrganizationFields(enhet: Enhet) {
 
 function OrganizationActions({
   enhet,
-  isRoot,
   hasSubUnits,
+  onDeleted,
 }: {
   enhet: Enhet;
-  isRoot: boolean;
   hasSubUnits: boolean;
+  onDeleted: () => void;
 }) {
   const t = useTranslation();
   const languageCode = useLanguageCode();
@@ -122,17 +121,15 @@ function OrganizationActions({
       </EinButton>
       <div className={styles.pair}>
         <HideOrganizationButton
-          key={`hide-${enhet.id}`}
           id={enhet.id}
           name={getName(enhet, languageCode)}
           hidden={!!enhet.skjult}
         />
         <DeleteOrganizationButton
-          key={enhet.id}
           id={enhet.id}
           name={getName(enhet, languageCode)}
           hasSubUnits={hasSubUnits}
-          isRoot={isRoot}
+          onDeleted={onDeleted}
         />
       </div>
     </div>

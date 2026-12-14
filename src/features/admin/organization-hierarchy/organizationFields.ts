@@ -25,8 +25,10 @@ export type FieldError =
 
 export type FieldErrors = Partial<Record<keyof EnhetRequest, FieldError>>;
 
-const emailPattern = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,16}$/i;
-const phonePattern = /^\+?(\d| ){3,}$/;
+const PATTERNS = {
+  email: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,16}$/i,
+  phone: /^\+?(\d| ){3,}$/,
+};
 
 /** The unit's fields that are typed in. */
 export type TextField =
@@ -39,6 +41,29 @@ export type TextField =
   | 'kontaktpunktEpost'
   | 'kontaktpunktTelefon'
   | 'innsynskravEpost';
+
+/** The unit's name, in each language. */
+export const NAME_FIELDS = [
+  'navn',
+  'navnNynorsk',
+  'navnEngelsk',
+  'navnSami',
+] as const satisfies readonly TextField[];
+
+/** Where the public gets in touch with the unit. */
+export const CONTACT_FIELDS = [
+  'kontaktpunktEpost',
+  'kontaktpunktTelefon',
+  'kontaktpunktAdresse',
+] as const satisfies readonly TextField[];
+
+/** The unit's fields that have a label of their own, and can be wrong. */
+export type FieldName =
+  | TextField
+  | 'enhetstype'
+  | 'orgnummer'
+  | 'handteresAv'
+  | 'avsluttetDato';
 
 /** The parts of a unit that are edited, and saved, one at a time. */
 export type OrganizationSection = 'names' | 'contact' | 'innsynskrav' | 'other';
@@ -61,34 +86,34 @@ export function parseOrganizationForm(
 
   const text = (
     name: TextField,
-    { required = true, pattern }: { required?: boolean; pattern?: RegExp } = {},
+    {
+      required = true,
+      format,
+    }: { required?: boolean; format?: keyof typeof PATTERNS } = {},
   ) => {
     const value = read(name);
     data[name] = value;
     if (!value) {
       if (required) errors[name] = 'required';
-    } else if (pattern && !pattern.test(value)) {
-      errors[name] = pattern === phonePattern ? 'phone' : 'email';
+    } else if (format && !PATTERNS[format].test(value)) {
+      errors[name] = format;
     }
   };
 
   if (has('names')) {
-    text('navn');
-    text('navnNynorsk');
-    text('navnEngelsk');
-    text('navnSami');
+    for (const name of NAME_FIELDS) text(name);
   }
 
   if (has('contact')) {
-    text('kontaktpunktEpost', { pattern: emailPattern });
-    text('kontaktpunktTelefon', { pattern: phonePattern });
+    text('kontaktpunktEpost', { format: 'email' });
+    text('kontaktpunktTelefon', { format: 'phone' });
     text('kontaktpunktAdresse');
   }
 
   if (has('innsynskrav')) {
     const eFormidling = formData.has('eFormidling');
     data.eFormidling = eFormidling;
-    text('innsynskravEpost', { required: eFormidling, pattern: emailPattern });
+    text('innsynskravEpost', { required: eFormidling, format: 'email' });
 
     // Often written in groups of three
     const orgnummer = read('orgnummer').replaceAll(' ', '');
@@ -129,14 +154,16 @@ export function parseNewOrganizationForm(formData: FormData): {
   data: Partial<EnhetRequest>;
   errors: FieldErrors;
 } {
-  const type = String(formData.get('enhetstype') ?? '');
-  if (!isType(type)) {
-    return { data: {}, errors: { enhetstype: 'required' } };
-  }
-
   const { data, errors } = parseOrganizationForm(formData);
   // Nothing to clear on a unit that doesn't exist yet
   if (!data.innsynskravEpost) delete data.innsynskravEpost;
 
-  return { data: { enhetstype: type, ...data }, errors };
+  const type = String(formData.get('enhetstype') ?? '');
+  if (isType(type)) {
+    data.enhetstype = type;
+  } else {
+    errors.enhetstype = 'required';
+  }
+
+  return { data, errors };
 }

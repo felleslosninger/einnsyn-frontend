@@ -2,7 +2,7 @@
 
 import { Paragraph } from '@digdir/designsystemet-react';
 import { EyeIcon, EyeSlashIcon } from '@navikt/aksel-icons';
-import { useRouter } from 'next/navigation';
+import { useNavigation } from '~/components/NavigationProvider/NavigationProvider';
 import { useTranslation } from '~/hooks/useTranslation';
 import { setOrganizationHiddenAction } from '../organization.actions';
 import ConfirmActionButton from './ConfirmActionButton';
@@ -18,12 +18,11 @@ export default function HideOrganizationButton({
   hidden: boolean;
 }) {
   const t = useTranslation();
-  const router = useRouter();
-  const Icon = hidden ? EyeIcon : EyeSlashIcon;
+  const navigation = useNavigation();
 
   return (
     <ConfirmActionButton
-      icon={<Icon aria-hidden="true" focusable="false" />}
+      icon={hidden ? EyeIcon : EyeSlashIcon}
       label={t(hidden ? 'admin.organization.show' : 'admin.organization.hide')}
       title={t(
         hidden
@@ -31,8 +30,9 @@ export default function HideOrganizationButton({
           : 'admin.organization.hideTitle',
       )}
       errorMessage={t('admin.organization.saveError')}
+      confirmation={hidden ? undefined : t('admin.organization.confirmHide')}
       action={() => setOrganizationHiddenAction(id, !hidden)}
-      onSuccess={() => router.refresh()}
+      onSuccess={() => navigation.refresh()}
     >
       <Paragraph>
         {t(

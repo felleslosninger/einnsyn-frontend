@@ -2,3 +2,15 @@
 .page {
   padding-bottom: var(--ds-size-12);
 }
+
+// The same column as the profile page
+.content {
+  max-width: 700px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-4);
+
+  >p {
+    color: var(--ds-color-neutral-text-subtle);
+  }
+}

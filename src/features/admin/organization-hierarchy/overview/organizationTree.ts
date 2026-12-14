@@ -74,3 +74,20 @@ export function findNode(
   }
   return undefined;
 }
+
+/** The node right above the one with the id, anywhere in the tree. */
+export function findParent(
+  node: OrganizationNode,
+  id: string,
+): OrganizationNode | undefined {
+  for (const child of node.children) {
+    if (child.enhet.id === id) {
+      return node;
+    }
+    const found = findParent(child, id);
+    if (found) {
+      return found;
+    }
+  }
+  return undefined;
+}

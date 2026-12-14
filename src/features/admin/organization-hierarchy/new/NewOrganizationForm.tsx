@@ -7,12 +7,10 @@ import {
   Field,
   Fieldset,
   Label,
-  Paragraph,
   Select,
   Switch,
   ValidationMessage,
 } from '@digdir/designsystemet-react';
-import { useRouter } from 'next/navigation';
 import {
   type ComponentRef,
   startTransition,
@@ -22,26 +20,33 @@ import {
   useState,
 } from 'react';
 import { EinButton } from '~/components/EinButton/EinButton';
-import { EinInput } from '~/components/EinInput/EinInput';
 import { EinLink } from '~/components/EinLink/EinLink';
+import { useNavigation } from '~/components/NavigationProvider/NavigationProvider';
 import { useTranslation } from '~/hooks/useTranslation';
+import { organizationOverviewHref } from '../../adminRoutes';
 import FieldLabel, { useFieldLabels } from '../FieldLabel';
 import { HandteresAvField, OrderSettingsFields } from '../InnsynskravFields';
+import OrganizationInput from '../OrganizationInput';
 import { addOrganizationAction } from '../organization.actions';
-import { ENHET_TYPES } from '../organizationFields';
+import {
+  CONTACT_FIELDS,
+  ENHET_TYPES,
+  type FieldName,
+  NAME_FIELDS,
+} from '../organizationFields';
 import styles from './NewOrganizationForm.module.scss';
 
 /** The form for a new sub-unit of `parentId`. */
 export default function NewOrganizationForm({
   parentId,
-  overviewHref,
+  adminEnhetId,
 }: {
   parentId: string;
-  /** Where cancelling leads, and creating, with the new unit selected. */
-  overviewHref: string;
+  /** The organisation whose pages these are. */
+  adminEnhetId: string;
 }) {
   const t = useTranslation();
-  const router = useRouter();
+  const navigation = useNavigation();
   const summaryRef = useRef<ComponentRef<typeof ErrorSummary>>(null);
   const [eFormidling, setEFormidling] = useState(false);
   const [state, formAction, isPending] = useActionState(
@@ -50,39 +55,20 @@ export default function NewOrganizationForm({
   );
   useEffect(() => {
     if (state.id) {
-      router.push(`${overviewHref}?selected=${state.id}`);
-      router.refresh();
+      navigation.push(organizationOverviewHref(adminEnhetId, state.id));
     } else if (state.errors) {
       summaryRef.current?.focus();
     }
-  }, [state, router, overviewHref]);
+  }, [state, navigation, adminEnhetId]);
 
   // Not `<form action>`, which would reset the fields when validation fails
-  const submit = (event: React.SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     startTransition(() => formAction(formData));
   };
 
-  const fieldLabels = useFieldLabels();
-  // In the order they stand on the page, which the error summary follows
-  const labels = {
-    enhetstype: t('admin.organization.type'),
-    orgnummer: t('admin.organization.orgnummer'),
-    enhetskode: fieldLabels.enhetskode,
-    navn: fieldLabels.navn,
-    navnNynorsk: fieldLabels.navnNynorsk,
-    navnEngelsk: fieldLabels.navnEngelsk,
-    navnSami: fieldLabels.navnSami,
-    kontaktpunktEpost: fieldLabels.kontaktpunktEpost,
-    kontaktpunktTelefon: fieldLabels.kontaktpunktTelefon,
-    kontaktpunktAdresse: fieldLabels.kontaktpunktAdresse,
-    innsynskravEpost: fieldLabels.innsynskravEpost,
-    handteresAv: t('admin.organization.handteresAv'),
-    avsluttetDato: t('admin.organization.avsluttetDato'),
-  };
-  type FieldName = keyof typeof labels;
-
+  const labels = useFieldLabels();
   const fieldId = (name: FieldName) => `new-organization-${name}`;
   const errorText = (name: FieldName) => {
     const error = state.errors?.[name];
@@ -91,33 +77,7 @@ export default function NewOrganizationForm({
   const errors = (Object.keys(labels) as FieldName[]).filter(
     (name) => state.errors?.[name],
   );
-
-  const input = (
-    name: Exclude<FieldName, 'enhetstype' | 'handteresAv'>,
-    {
-      type = 'text',
-      description,
-      inputMode,
-      required = true,
-    }: {
-      required?: boolean;
-      type?: 'text' | 'email' | 'tel' | 'date';
-      description?: string;
-      inputMode?: 'numeric';
-    } = {},
-  ) => (
-    <EinInput
-      id={fieldId(name)}
-      name={name}
-      type={type}
-      inputMode={inputMode}
-      description={description}
-      label={<FieldLabel label={labels[name]} required={required} />}
-      required={required}
-      fullWidth
-      errorMessage={errorText(name)}
-    />
-  );
+  const typeError = errorText('enhetstype');
 
   const types = ENHET_TYPES.map((value) => ({
     value,
@@ -130,7 +90,7 @@ export default function NewOrganizationForm({
       noValidate
       autoComplete="off"
       className={styles.form}
-      onSubmit={submit}
+      onSubmit={handleSubmit}
     >
       <Card>
         <Card.Block>
@@ -159,16 +119,21 @@ export default function NewOrganizationForm({
                   </Select.Option>
                 ))}
               </Select>
-              {errorText('enhetstype') && (
-                <ValidationMessage>{errorText('enhetstype')}</ValidationMessage>
-              )}
+              {typeError && <ValidationMessage>{typeError}</ValidationMessage>}
             </Field>
-            {input('orgnummer', {
-              required: eFormidling,
-              inputMode: 'numeric',
-              description: t('admin.organization.orgnummerHint'),
-            })}
-            {input('enhetskode')}
+            <OrganizationInput
+              id={fieldId('orgnummer')}
+              name="orgnummer"
+              inputMode="numeric"
+              description={t('admin.organization.orgnummerHint')}
+              required={eFormidling}
+              error={state.errors?.orgnummer}
+            />
+            <OrganizationInput
+              id={fieldId('enhetskode')}
+              name="enhetskode"
+              error={state.errors?.enhetskode}
+            />
           </Fieldset>
         </Card.Block>
 
@@ -177,10 +142,14 @@ export default function NewOrganizationForm({
             <Fieldset.Legend className={styles.legend}>
               {t('admin.organization.name')}
             </Fieldset.Legend>
-            {input('navn')}
-            {input('navnNynorsk')}
-            {input('navnEngelsk')}
-            {input('navnSami')}
+            {NAME_FIELDS.map((name) => (
+              <OrganizationInput
+                key={name}
+                id={fieldId(name)}
+                name={name}
+                error={state.errors?.[name]}
+              />
+            ))}
           </Fieldset>
         </Card.Block>
 
@@ -189,9 +158,14 @@ export default function NewOrganizationForm({
             <Fieldset.Legend className={styles.legend}>
               {t('admin.organization.contact')}
             </Fieldset.Legend>
-            {input('kontaktpunktEpost', { type: 'email' })}
-            {input('kontaktpunktTelefon', { type: 'tel' })}
-            {input('kontaktpunktAdresse')}
+            {CONTACT_FIELDS.map((name) => (
+              <OrganizationInput
+                key={name}
+                id={fieldId(name)}
+                name={name}
+                error={state.errors?.[name]}
+              />
+            ))}
           </Fieldset>
         </Card.Block>
 
@@ -200,14 +174,21 @@ export default function NewOrganizationForm({
             <Fieldset.Legend className={styles.legend}>
               {t('admin.organization.innsynskrav')}
             </Fieldset.Legend>
-            {input('innsynskravEpost', {
-              type: 'email',
-              required: eFormidling,
-              description: eFormidling
-                ? t('admin.organization.innsynskravEpostReserveHint')
-                : undefined,
-            })}
-            <HandteresAvField id={fieldId('handteresAv')} />
+            <OrganizationInput
+              id={fieldId('innsynskravEpost')}
+              name="innsynskravEpost"
+              required={eFormidling}
+              description={
+                eFormidling
+                  ? t('admin.organization.innsynskravEpostReserveHint')
+                  : undefined
+              }
+              error={state.errors?.innsynskravEpost}
+            />
+            <HandteresAvField
+              id={fieldId('handteresAv')}
+              error={state.errors?.handteresAv}
+            />
             {eFormidling && <OrderSettingsFields />}
           </Fieldset>
         </Card.Block>
@@ -217,7 +198,12 @@ export default function NewOrganizationForm({
             <Fieldset.Legend className={styles.legend}>
               {t('admin.organization.other')}
             </Fieldset.Legend>
-            {input('avsluttetDato', { type: 'date', required: false })}
+            <OrganizationInput
+              id={fieldId('avsluttetDato')}
+              name="avsluttetDato"
+              required={false}
+              error={state.errors?.avsluttetDato}
+            />
           </Fieldset>
         </Card.Block>
       </Card>
@@ -239,11 +225,8 @@ export default function NewOrganizationForm({
         </ErrorSummary>
       )}
 
-      {state.apiError !== undefined && (
-        <Alert data-color="danger">
-          <Paragraph>{t('admin.organization.saveError')}</Paragraph>
-          {state.apiError}
-        </Alert>
+      {state.failed && (
+        <Alert data-color="danger">{t('admin.organization.saveError')}</Alert>
       )}
 
       <div className={styles.buttons}>
@@ -252,7 +235,10 @@ export default function NewOrganizationForm({
           {t('admin.organization.create')}
         </EinButton>
         <EinButton asChild variant="secondary">
-          <EinLink unstyled href={`${overviewHref}?selected=${parentId}`}>
+          <EinLink
+            unstyled
+            href={organizationOverviewHref(adminEnhetId, parentId)}
+          >
             {t('common.cancel')}
           </EinLink>
         </EinButton>

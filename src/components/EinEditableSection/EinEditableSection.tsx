@@ -114,7 +114,7 @@ export function EinEditableSection({
     <Card.Block className={styles.section}>
       <Heading level={headingLevel} className="ds-heading" data-size="2xs">
         <span className={styles.heading}>
-          <Icon fontSize="1.5rem" aria-hidden focusable="false" />
+          <Icon fontSize="1.5rem" aria-hidden="true" focusable="false" />
           {title}
         </span>
       </Heading>

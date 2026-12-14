@@ -9,6 +9,14 @@ export const adminRoutes = [
 export const adminHref = (enhetId: string, path: string) =>
   `/admin/${enhetId}/${path}`;
 
+export const organizationOverviewHref = (
+  enhetId: string,
+  selectedId?: string,
+) => {
+  const href = adminHref(enhetId, 'organization-hierarchy');
+  return selectedId ? `${href}?selected=${selectedId}` : href;
+};
+
 export const organizationEditHref = (enhetId: string, organizationId: string) =>
   adminHref(enhetId, `organization-hierarchy/${organizationId}`);
 

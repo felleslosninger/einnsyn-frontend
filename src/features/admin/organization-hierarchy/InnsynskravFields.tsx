@@ -14,7 +14,8 @@ import { useEnhets } from '~/components/EnhetProvider/EnhetProvider';
 import { useLanguageCode } from '~/hooks/useLanguageCode';
 import { useTranslation } from '~/hooks/useTranslation';
 import { getName } from '~/lib/enhet/enhet';
-import FieldLabel from './FieldLabel';
+import FieldLabel, { useFieldLabels } from './FieldLabel';
+import type { FieldError } from './organizationFields';
 
 /** There are too many units to list them all at once. */
 const MAX_OPTIONS = 20;
@@ -61,21 +62,17 @@ export function OrderSettingsFields({ enhet }: { enhet?: Enhet }) {
 export function HandteresAvField({
   id,
   current,
-  errorMessage,
+  error,
 }: {
   id?: string;
   /** The unit registered now. */
   current?: Enhet;
-  errorMessage?: string;
+  error?: FieldError;
 }) {
   const t = useTranslation();
+  const labels = useFieldLabels();
   const languageCode = useLanguageCode();
   const { enhetMap, ensureEnhetListLoaded } = useEnhets();
-  const [selected, setSelected] = useState(
-    current
-      ? { value: current.id, label: getName(current, languageCode) }
-      : null,
-  );
   const [query, setQuery] = useState('');
 
   useEffect(() => {
@@ -111,17 +108,18 @@ export function HandteresAvField({
   return (
     <Field>
       <Label>
-        <FieldLabel
-          label={t('admin.organization.handteresAv')}
-          required={false}
-        />
+        <FieldLabel label={labels.handteresAv} required={false} />
       </Label>
       <Suggestion
         name="handteresAv"
         // Filtered above, before the list is cut short
         filter={false}
-        selected={selected}
-        onSelectedChange={(item) => setSelected(item)}
+        defaultSelected={
+          current && {
+            value: current.id,
+            label: getName(current, languageCode),
+          }
+        }
       >
         <Suggestion.Input
           id={id}
@@ -137,7 +135,11 @@ export function HandteresAvField({
           ))}
         </Suggestion.List>
       </Suggestion>
-      {errorMessage && <ValidationMessage>{errorMessage}</ValidationMessage>}
+      {error && (
+        <ValidationMessage>
+          {t(`admin.organization.errors.${error}`, labels.handteresAv)}
+        </ValidationMessage>
+      )}
     </Field>
   );
 }

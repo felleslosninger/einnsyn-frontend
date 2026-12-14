@@ -1,6 +1,6 @@
 'use client';
 
-import { Card, Paragraph, Switch } from '@digdir/designsystemet-react';
+import { Card, Switch } from '@digdir/designsystemet-react';
 import type { Enhet } from '@digdir/einnsyn-sdk';
 import {
   Buildings3Icon,
@@ -8,7 +8,6 @@ import {
   InformationSquareIcon,
   PaperplaneIcon,
 } from '@navikt/aksel-icons';
-import { useRouter } from 'next/navigation';
 import {
   type ComponentProps,
   Fragment,
@@ -17,18 +16,24 @@ import {
   useState,
 } from 'react';
 import { EinEditableSection } from '~/components/EinEditableSection/EinEditableSection';
-import { EinInput } from '~/components/EinInput/EinInput';
+import { useNavigation } from '~/components/NavigationProvider/NavigationProvider';
 import { useLanguageCode } from '~/hooks/useLanguageCode';
 import { useTranslation } from '~/hooks/useTranslation';
 import { getName } from '~/lib/enhet/enhet';
 import { dateFormat } from '~/lib/utils/dateFormat';
-import FieldLabel, { useFieldLabels } from '../FieldLabel';
+import { useFieldLabels } from '../FieldLabel';
 import { HandteresAvField, OrderSettingsFields } from '../InnsynskravFields';
+import OrganizationInput from '../OrganizationInput';
 import {
   type OrganizationActionState,
   updateOrganizationAction,
 } from '../organization.actions';
-import type { OrganizationSection, TextField } from '../organizationFields';
+import {
+  CONTACT_FIELDS,
+  NAME_FIELDS,
+  type OrganizationSection,
+  type TextField,
+} from '../organizationFields';
 import styles from './OrganizationSections.module.scss';
 
 /**
@@ -38,15 +43,8 @@ import styles from './OrganizationSections.module.scss';
 export default function OrganizationSections({ enhet }: { enhet: Enhet }) {
   const t = useTranslation();
   const languageCode = useLanguageCode();
-
-  const names: TextField[] = ['navn', 'navnNynorsk', 'navnEngelsk', 'navnSami'];
-  const contact: TextField[] = [
-    'kontaktpunktEpost',
-    'kontaktpunktTelefon',
-    'kontaktpunktAdresse',
-  ];
-
   const labels = useFieldLabels();
+
   const missing = t('admin.organization.notRegistered');
   const yesNo = (value: boolean | undefined) =>
     t(value ? 'common.yes' : 'common.no');
@@ -57,113 +55,95 @@ export default function OrganizationSections({ enhet }: { enhet: Enhet }) {
   const handteresAv =
     typeof enhet.handteresAv === 'object' ? enhet.handteresAv : undefined;
 
-  const input = (
-    name: TextField,
-    state: OrganizationActionState,
-    required = true,
-  ) => {
-    const error = state.errors?.[name];
-    return (
-      <EinInput
-        key={name}
-        name={name}
-        type={
-          name.endsWith('Epost')
-            ? 'email'
-            : name === 'kontaktpunktTelefon'
-              ? 'tel'
-              : 'text'
-        }
-        label={<FieldLabel label={labels[name]} required={required} />}
-        required={required}
-        // The organisation's details, not the user's own
-        autoComplete="off"
-        fullWidth
-        defaultValue={enhet[name] ?? ''}
-        errorMessage={
-          error && t(`admin.organization.errors.${error}`, labels[name])
-        }
-      />
+  const innsynskravValues: [string, string][] = [
+    [t('admin.organization.eFormidling'), yesNo(enhet.eFormidling)],
+    [labels.orgnummer, enhet.orgnummer || missing],
+    registered('innsynskravEpost'),
+    [
+      labels.handteresAv,
+      handteresAv ? getName(handteresAv, languageCode) : missing,
+    ],
+  ];
+  // How requests are sent only matters with eFormidling
+  if (enhet.eFormidling) {
+    innsynskravValues.push(
+      [
+        t('admin.organization.orderXmlVersjon'),
+        String(enhet.orderXmlVersjon ?? t('admin.organization.notSet')),
+      ],
+      [t('admin.organization.skalKonvertereId'), yesNo(enhet.skalKonvertereId)],
+      [
+        t('admin.organization.skalMottaKvittering'),
+        yesNo(enhet.skalMottaKvittering),
+      ],
     );
-  };
-
-  const section = { id: enhet.id };
+  }
 
   return (
     <Card>
       <Section
-        {...section}
+        id={enhet.id}
         section="names"
         icon={Buildings3Icon}
         title={t('admin.organization.name')}
-        values={names.map(registered)}
+        values={NAME_FIELDS.map(registered)}
       >
-        {(state) => names.map((name) => input(name, state))}
+        {(state) =>
+          NAME_FIELDS.map((name) => (
+            <OrganizationInput
+              key={name}
+              name={name}
+              defaultValue={enhet[name] ?? ''}
+              error={state.errors?.[name]}
+            />
+          ))
+        }
       </Section>
 
       <Section
-        {...section}
+        id={enhet.id}
         section="contact"
         icon={EnvelopeClosedIcon}
         title={t('admin.organization.contact')}
-        values={contact.map(registered)}
+        values={CONTACT_FIELDS.map(registered)}
       >
-        {(state) => contact.map((name) => input(name, state))}
+        {(state) =>
+          CONTACT_FIELDS.map((name) => (
+            <OrganizationInput
+              key={name}
+              name={name}
+              defaultValue={enhet[name] ?? ''}
+              error={state.errors?.[name]}
+            />
+          ))
+        }
       </Section>
 
       <Section
-        {...section}
+        id={enhet.id}
         section="innsynskrav"
         icon={PaperplaneIcon}
         title={t('admin.organization.innsynskrav')}
-        values={[
-          [t('admin.organization.eFormidling'), yesNo(enhet.eFormidling)],
-          [t('admin.organization.orgnummer'), enhet.orgnummer || missing],
-          registered('innsynskravEpost'),
-          [
-            t('admin.organization.handteresAv'),
-            handteresAv ? getName(handteresAv, languageCode) : missing,
-          ],
-          ...(enhet.eFormidling
-            ? ([
-                [
-                  t('admin.organization.orderXmlVersjon'),
-                  String(
-                    enhet.orderXmlVersjon ?? t('admin.organization.notSet'),
-                  ),
-                ],
-                [
-                  t('admin.organization.skalKonvertereId'),
-                  yesNo(enhet.skalKonvertereId),
-                ],
-                [
-                  t('admin.organization.skalMottaKvittering'),
-                  yesNo(enhet.skalMottaKvittering),
-                ],
-              ] as [string, string][])
-            : []),
-        ]}
+        values={innsynskravValues}
       >
         {(state) => (
           <InnsynskravSectionFields
             enhet={enhet}
+            handteresAv={handteresAv}
             state={state}
-            emailInput={(required) =>
-              input('innsynskravEpost', state, required)
-            }
           />
         )}
       </Section>
 
       <Section
-        {...section}
+        id={enhet.id}
         section="other"
         icon={InformationSquareIcon}
         title={t('admin.organization.other')}
         values={[
           registered('enhetskode'),
           [
-            t('admin.organization.avsluttetDato'),
+            labels.avsluttetDato,
             enhet.avsluttetDato
               ? dateFormat(enhet.avsluttetDato, languageCode)
               : missing,
@@ -172,20 +152,17 @@ export default function OrganizationSections({ enhet }: { enhet: Enhet }) {
       >
         {(state) => (
           <>
-            {input('enhetskode', state)}
-            <EinInput
+            <OrganizationInput
+              name="enhetskode"
+              defaultValue={enhet.enhetskode ?? ''}
+              error={state.errors?.enhetskode}
+            />
+            <OrganizationInput
               name="avsluttetDato"
-              type="date"
-              autoComplete="off"
-              label={
-                <FieldLabel
-                  label={t('admin.organization.avsluttetDato')}
-                  required={false}
-                />
-              }
+              required={false}
               description={t('admin.organization.avsluttetDatoHint')}
-              fullWidth
               defaultValue={enhet.avsluttetDato ?? ''}
+              error={state.errors?.avsluttetDato}
             />
           </>
         )}
@@ -197,22 +174,15 @@ export default function OrganizationSections({ enhet }: { enhet: Enhet }) {
 /** Mounted with the form, so cancelling also resets the switch. */
 function InnsynskravSectionFields({
   enhet,
+  handteresAv,
   state,
-  emailInput,
 }: {
   enhet: Enhet;
+  handteresAv?: Enhet;
   state: OrganizationActionState;
-  emailInput: (required: boolean) => ReactNode;
 }) {
   const t = useTranslation();
   const [eFormidling, setEFormidling] = useState(!!enhet.eFormidling);
-  const errorText = (name: 'orgnummer' | 'handteresAv') => {
-    const error = state.errors?.[name];
-    return (
-      error &&
-      t(`admin.organization.errors.${error}`, t(`admin.organization.${name}`))
-    );
-  };
 
   return (
     <>
@@ -222,28 +192,28 @@ function InnsynskravSectionFields({
         checked={eFormidling}
         onChange={(event) => setEFormidling(event.target.checked)}
       />
-      <EinInput
+      <OrganizationInput
         name="orgnummer"
         inputMode="numeric"
-        autoComplete="off"
-        label={
-          <FieldLabel
-            label={t('admin.organization.orgnummer')}
-            required={eFormidling}
-          />
-        }
         description={t('admin.organization.orgnummerHint')}
         required={eFormidling}
-        fullWidth
         defaultValue={enhet.orgnummer ?? ''}
-        errorMessage={errorText('orgnummer')}
+        error={state.errors?.orgnummer}
       />
-      {emailInput(eFormidling)}
-      <HandteresAvField
-        current={
-          typeof enhet.handteresAv === 'object' ? enhet.handteresAv : undefined
+      <OrganizationInput
+        name="innsynskravEpost"
+        required={eFormidling}
+        description={
+          eFormidling
+            ? t('admin.organization.innsynskravEpostReserveHint')
+            : undefined
         }
-        errorMessage={errorText('handteresAv')}
+        defaultValue={enhet.innsynskravEpost ?? ''}
+        error={state.errors?.innsynskravEpost}
+      />
+      <HandteresAvField
+        current={handteresAv}
+        error={state.errors?.handteresAv}
       />
       {eFormidling && <OrderSettingsFields enhet={enhet} />}
     </>
@@ -268,7 +238,7 @@ function Section({
   children: (state: OrganizationActionState) => ReactNode;
 }) {
   const t = useTranslation();
-  const router = useRouter();
+  const navigation = useNavigation();
   const [state, formAction, isPending] = useActionState(
     updateOrganizationAction.bind(null, id, section),
     {},
@@ -278,7 +248,7 @@ function Section({
     <EinEditableSection
       icon={icon}
       title={title}
-      headingLevel={3}
+      headingLevel={2}
       value={
         <dl className={styles.values}>
           {values.map(([label, value]) => (
@@ -294,17 +264,10 @@ function Section({
       isPending={isPending}
       saveLabel={t('admin.organization.save')}
       successMessage={t('admin.organization.saved')}
-      errorMessage={
-        state.apiError !== undefined && (
-          <>
-            <Paragraph>{t('admin.organization.saveError')}</Paragraph>
-            {state.apiError}
-          </>
-        )
-      }
+      errorMessage={state.failed && t('admin.organization.saveError')}
       // Field errors are shown at the fields, not in a message
       hasError={!!state.errors}
-      onSuccess={() => router.refresh()}
+      onSuccess={() => navigation.refresh()}
     >
       {children(state)}
     </EinEditableSection>

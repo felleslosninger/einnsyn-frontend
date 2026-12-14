@@ -2,7 +2,7 @@
 
 import { Tag } from '@digdir/designsystemet-react';
 import { useTranslation } from '~/hooks/useTranslation';
-import type { TextField } from './organizationFields';
+import type { FieldName } from './organizationFields';
 
 /**
  * A field's label, saying whether it must be filled in. Required and optional
@@ -31,19 +31,26 @@ export default function FieldLabel({
   );
 }
 
-/** What each of the unit's fields is called, in the forms and where shown. */
-export function useFieldLabels(): Record<TextField, string> {
+/**
+ * What each of the unit's fields is called, in the forms and where shown. In
+ * the order the new unit's form shows them, which its error summary follows.
+ */
+export function useFieldLabels(): Record<FieldName, string> {
   const t = useTranslation();
 
   return {
+    enhetstype: t('admin.organization.type'),
+    orgnummer: t('admin.organization.orgnummer'),
+    enhetskode: t('admin.organization.enhetskode'),
     navn: t('admin.organization.navn'),
     navnNynorsk: t('admin.organization.navnNynorsk'),
     navnEngelsk: t('admin.organization.navnEngelsk'),
     navnSami: t('admin.organization.navnSami'),
-    enhetskode: t('admin.organization.enhetskode'),
-    kontaktpunktAdresse: t('common.address'),
     kontaktpunktEpost: t('common.email'),
     kontaktpunktTelefon: t('common.phone'),
+    kontaktpunktAdresse: t('common.address'),
     innsynskravEpost: t('admin.organization.innsynskravEpost'),
+    handteresAv: t('admin.organization.handteresAv'),
+    avsluttetDato: t('admin.organization.avsluttetDato'),
   };
 }
