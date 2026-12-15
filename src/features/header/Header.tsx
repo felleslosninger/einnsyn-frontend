@@ -30,8 +30,8 @@ export default function Header({
   children,
   initialEnhets,
 }: {
-  // The header's second row: search tabs, a breadcrumb trail, admin tabs. The
-  // search field is not part of this — it lives here so it survives navigation.
+  // The route supplies tabs, breadcrumbs or a page title. Keeping the search
+  // field outside this slot preserves it across routes that share it.
   children: React.ReactNode;
   initialEnhets?: readonly TrimmedEnhet[];
 }) {
@@ -122,41 +122,39 @@ export default function Header({
   const headerClassName = cn(styles.header, {
     'section-home': isHome,
     [styles.scrolled]: isScrolled,
-    // Global, so the second row's components can follow the compact header.
+    // HeaderTitle uses this global class to shrink with the header.
     'header-scrolled': isScrolled,
     [styles.stuck]: isStuck,
   });
 
-  // The header transitions only when its own layout changes: between the
-  // landing page and an inner page, or when the search field comes or goes.
-  // Anything else updates in place — the field is persistent and the second row
-  // has its own transition below — so the dependencies deliberately leave out
-  // the section, which would snapshot and replace an element for nothing.
+  // The second row handles section changes independently. Including section
+  // here would snapshot the entire header just to replace tabs with breadcrumbs.
   const headerTransitionDeps = [isHome, hasSearchField];
-  // The field can only fly between two layouts that both have it; otherwise
-  // the header swaps (`.swap` in Header.module.scss). Kept until the next
-  // change.
+
+  // If the search field appears or disappears, fade between layouts. When
+  // both pages have it, animate it between its home and inner-page positions.
+  // Keep that choice across renders until the next layout change.
   const swap = useRef(false);
   const layoutChange = useIsChanged(headerTransitionDeps, true);
   if (layoutChange) {
     swap.current = layoutChange.previous?.[1] !== hasSearchField;
   }
-  // The second row swaps when the row it shows does: search tabs, breadcrumb,
-  // admin tabs. Every section with search results shows the search tabs (the
-  // landing page hides them), so moving among those is not a change.
+
+  // Reuse the search tabs across results pages and the home page, where
+  // CSS hides them.
   const secondRowTransitionDeps = [
     showsSearchResults(optimisticPathname) ? 'search' : section,
   ];
-  // A morph flies a frozen copy of the incoming header from the outgoing one's
-  // place to its own layout. A swap is all CSS. Reads nothing from render:
-  // EinTransition re-runs its current step whenever the events object changes.
+
+  // Read the transition choice from a ref so the events object stays stable.
+  // EinTransition restarts the current step if that object changes.
   const headerTransitionEvents = useMemo<
     EinTransitionEvents<typeof headerTransitionDeps>
   >(
     () => ({
       onInitTransition: async (snapshot) => {
-        // The snapshot is a copy of the DOM from before this change, so it
-        // still has the previous transition's marker.
+        // React updates the live wrapper after EinTransition copies it.
+        // Sync the snapshot's .swap class with the current transition.
         snapshot.classList.toggle(styles.swap, swap.current);
         if (swap.current) return;
 
@@ -336,12 +334,8 @@ export default function Header({
                 </EnhetProvider>
               )}
 
-              {/* The second row is the only part that changes between routes,
-                  so it is what gets snapshotted and swapped. EinTransition
-                  holds the outgoing row on screen through `waitForLoad` — the
-                  breadcrumb needs a server fetch — and poses the incoming one
-                  before revealing it. `withClassNames` means the motion itself
-                  is CSS; nothing here measures anything. */}
+              {/* The row can fade out immediately, but the next breadcrumb
+                  may need data from the server before it can fade in. */}
               <EinTransition
                 dependencies={secondRowTransitionDeps}
                 loading={loading}

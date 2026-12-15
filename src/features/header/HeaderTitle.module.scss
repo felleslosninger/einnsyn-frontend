@@ -17,8 +17,7 @@
     padding 0.2s fx.$easeOut;
 }
 
-// Stays as the compact header's label, at a heading's size, in step with the
-// header's collapse.
+// Keep the title visible and match the header's collapse timing.
 :global(.header-scrolled) .title {
   padding-block-end: 0;
   font-size: var(--ds-font-size-7);

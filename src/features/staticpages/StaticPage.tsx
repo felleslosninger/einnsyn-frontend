@@ -1,10 +1,7 @@
 import { Heading, Paragraph } from '@digdir/designsystemet-react';
 import styles from './StaticPage.module.scss';
 
-/**
- * The body of an information page (about, privacy): a lead, then highlights
- * and sections. The page's title is in the header (`HeaderTitle`).
- */
+/** Sections start at h2 because HeaderTitle renders the h1 in the @header slot. */
 export function StaticPage({
   lead,
   children,

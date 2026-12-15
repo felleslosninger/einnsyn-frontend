@@ -50,7 +50,7 @@ export default async function AboutPage() {
           <span className={styles.link}>
             <PhoneIcon aria-hidden="true" />
             <span className="ds-sr-only">{t('common.phone')}: </span>
-            {/* Toll-free numbers group 3-2-3, not in formatPhoneNumber's pairs. */}
+            {/* formatPhoneNumber would split the 800 prefix into pairs. */}
             <EinLink href="tel:+4780030613">800 30 613</EinLink>
           </span>
         </address>

@@ -1,9 +1,6 @@
 import styles from './HeaderTitle.module.scss';
 
-/**
- * A page's title as the header's second row, for pages without tabs or a
- * breadcrumb trail.
- */
+/** Use in the header's second row on pages without tabs or breadcrumbs. */
 export default function HeaderTitle({
   children,
 }: {

@@ -16,7 +16,8 @@
 
 .header {
   --header-primary-row-offset: calc(var(--ds-size-1) + var(--ds-border-width-default));
-  // Resolved here, so the second row's smaller size mode doesn't shrink it.
+  // Resolve --ds-size-12 here so the title uses the same minimum height
+  // as the logo and menu even inside the smaller second row.
   --header-primary-row-height: var(--ds-size-12);
 
   >.containerWrapper>.containerPre,
@@ -132,12 +133,8 @@
   }
 }
 
-// The header's second row, normally a `HeaderBar`. It is the only part that
-// changes between routes, so it is what EinTransition snapshots and swaps.
-//
-// Don't declare a font size here: `data-size` rescales the `--ds-font-size-*`
-// tokens. It is there for the spacing tokens. Height is reserved because
-// mid-swap the row briefly has no children.
+// Reserve space while the row is empty between routes. The row uses
+// data-size="sm" for spacing, so leave font sizing to its children.
 .secondRow {
   min-height: headerRow.$bar-height;
 
@@ -187,11 +184,10 @@
   transition: opacity 200ms fx.$easeOut;
 }
 
-// A swap, when the search field comes or goes (Header.tsx): the header holds
-// still while its field and second row fade out, and shows its new layout with
-// the new page. The steps work as for the second row above, but here children
-// move, so the wrapper carries their duration for its step to wait out.
-$swapExitDuration: 120ms; // Within the page's fade-out (PageTransition)
+// When the search field appears or disappears, only the field and second row
+// fade. EinTransition reads the wrapper's duration to decide how long to wait,
+// so the wrapper needs the same duration even though its opacity never changes.
+$swapExitDuration: 120ms; // Keep this shorter than the page fade-out in PageTransition.
 $swapEnterDuration: 200ms;
 
 .swap:global(.ein-transition-exit-transition) {
@@ -204,8 +200,8 @@ $swapEnterDuration: 200ms;
   }
 }
 
-// The second row's own outgoing copy may still be there; it has no place in
-// the new layout, not even as space.
+// The second row transitions independently. Its outgoing snapshot may still
+// be mounted, so hide it before it can add height to the new header.
 .swap:global(.ein-transition-init-enter-transition) {
   .secondRow[inert] {
     display: none;
@@ -216,7 +212,8 @@ $swapEnterDuration: 200ms;
   }
 }
 
-// After the init-enter rule, as for the second row.
+// The init-enter class stays on the wrapper, so this rule must come after
+// it to override the search field's initial opacity.
 .swap:global(.ein-transition-enter-transition) {
   transition: opacity $swapEnterDuration;
 

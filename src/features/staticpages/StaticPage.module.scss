@@ -22,7 +22,7 @@
   list-style: none;
 }
 
-// Icon beside the text in one column, above it in three.
+// The icon spans both text rows until the highlights sit side by side.
 .highlight {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -82,9 +82,7 @@
   color: var(--ds-color-neutral-text-subtle);
 }
 
-// Three columns that every block lines up on: the lead spans two, and a
-// section's heading takes the first beside its body. A literal, because
-// container queries can't read custom properties.
+// Use subgrid to align section headings and body text with the highlights.
 @container (min-width: 50rem) {
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
