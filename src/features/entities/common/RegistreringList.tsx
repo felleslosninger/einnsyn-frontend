@@ -3,14 +3,30 @@
 import { Skeleton } from '@digdir/designsystemet-react';
 import type { Journalpost, Moetesak, PaginatedList } from '@digdir/einnsyn-sdk';
 import { ChevronDownIcon, SortDownIcon } from '@navikt/aksel-icons';
-import { type ReactNode, useCallback, useId, useMemo, useRef } from 'react';
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { WindowVirtualizer, type WindowVirtualizerHandle } from 'virtua';
 import { EinButton } from '~/components/EinButton/EinButton';
 import { EinExpandable } from '~/components/EinExpandable/EinExpandable';
 import { EinLink } from '~/components/EinLink/EinLink';
+import EinPopup from '~/components/EinPopup/EinPopup';
 import { EinScrollTrigger } from '~/components/EinScrollTrigger/EinScrollTrigger';
 import { useNavigation } from '~/components/NavigationProvider/NavigationProvider';
+import SortOptionLink from '~/components/SortOptionLink/SortOptionLink';
 import RegistreringContentSkeleton from '~/features/entities/common/RegistreringContentSkeleton';
+import {
+  defaultSort,
+  parseSort,
+  type RegistreringSorts,
+  SORT_PARAM,
+} from '~/features/entities/common/registreringSort';
 import { useInfiniteScroll } from '~/hooks/useInfiniteScroll';
 import { useLanguageCode } from '~/hooks/useLanguageCode';
 import { useScrollToExpanded } from '~/hooks/useScrollToExpanded';
@@ -58,12 +74,19 @@ const EXTEND_MARGIN = '800px';
 
 /**
  * A mappe's registreringer as a timeline, the open one (`children`, from the
- * route) expanded in place. The entity's own wrapper decides what a row and an
- * optimistic detail show.
+ * route) expanded in place, in the order the URL's `sort` param names. The
+ * entity's own wrapper decides what a row and an optimistic detail show.
  */
-export default function RegistreringList<T extends Registrering>({
+export default function RegistreringList<
+  T extends Registrering,
+  S extends string,
+>({
   heading,
   registreringer,
+  sort: serverSort,
+  sorts,
+  sortLabel,
+  fetchWindow,
   routes,
   mappeRoute,
   row,
@@ -71,7 +94,17 @@ export default function RegistreringList<T extends Registrering>({
   children,
 }: {
   heading: string;
+  // The server's window, in `sort` order.
   registreringer: PaginatedList<T>;
+  sort: S;
+  sorts: RegistreringSorts<S>;
+  sortLabel: (sort: S) => string;
+  // A window in another order, centered on the open registrering (a slug or
+  // id from the URL).
+  fetchWindow: (
+    sort: S,
+    registrering: string | undefined,
+  ) => Promise<PaginatedList<T>>;
   routes: RegistreringListRoutes;
   // The mappe's route values, for when the URL is not the mappe's.
   mappeRoute: [enhet: string, mappe: string];
@@ -82,11 +115,8 @@ export default function RegistreringList<T extends Registrering>({
   children?: ReactNode;
 }) {
   const languageCode = useLanguageCode();
-  const { pathname, optimisticPathname } = useNavigation();
-
-  const { page, extendBackward, extendForward, shift } =
-    useInfiniteScroll(registreringer);
-  const vlistRef = useRef<WindowVirtualizerHandle>(null);
+  const { pathname, searchParams, optimisticPathname, optimisticSearchParams } =
+    useNavigation();
 
   const selectedIdentifier = useMemo(
     () => matchPath(pathname, routes.registrering)?.[2],
@@ -99,35 +129,187 @@ export default function RegistreringList<T extends Registrering>({
     [optimisticPathname, routes.registrering],
   );
 
+  // Every in-view link reuses the enhet and mappe identifiers in the URL: a
+  // slug/id swap would change a route param on open/close and remount the
+  // subtree, canceling the transition.
+  const [enhetIdentifier, mappeIdentifier] =
+    matchPath(pathname, routes.mappe) ?? mappeRoute;
+
+  // Optimistic, so a new order is fetched as its link is clicked. Leaving the
+  // mappe is no new order.
+  const leaving =
+    matchPath(optimisticPathname, routes.mappe)?.[1] !== mappeIdentifier;
+  const sort = parseSort(
+    sorts,
+    (leaving ? searchParams : optimisticSearchParams).get(SORT_PARAM),
+  );
+  const sorted = useSortedWindow({
+    serverWindow: registreringer,
+    serverSort,
+    sort,
+    openIdentifier: optimisticIdentifier,
+    fetchWindow,
+  });
+
+  // `registrering`'s href, or the mappe's without one, in `hrefSort` order.
+  const href = useCallback(
+    (registrering: string | undefined, hrefSort: S) => {
+      const path =
+        registrering === undefined
+          ? toLocalizedPath(
+              languageCode,
+              routes.mappe,
+              enhetIdentifier,
+              mappeIdentifier,
+            )
+          : toLocalizedPath(
+              languageCode,
+              routes.registrering,
+              enhetIdentifier,
+              mappeIdentifier,
+              registrering,
+            );
+      // The default is left out, so each view has one href.
+      return hrefSort === defaultSort(sorts)
+        ? path
+        : `${path}?${new URLSearchParams({ [SORT_PARAM]: hrefSort })}`;
+    },
+    [enhetIdentifier, mappeIdentifier, languageCode, routes, sorts],
+  );
+  const hrefInOrder = useCallback(
+    (registrering?: string) => href(registrering, sort),
+    [href, sort],
+  );
+
+  return (
+    <div className={styles.registreringList}>
+      <div className={styles.listHeader}>
+        <div className={styles.titleGroup}>
+          <h2 className="ds-heading" data-size="2xs">
+            {heading}
+          </h2>
+        </div>
+        <div className={styles.toolbar}>
+          <SortMenu
+            sorts={sorts}
+            current={sort}
+            label={sortLabel}
+            href={(option) => href(optimisticIdentifier, option)}
+          />
+        </div>
+      </div>
+
+      {/* Keyed by order: a new one starts over, like a page arrived at, with
+          the open row scrolled into place. */}
+      <RegistreringTimeline
+        key={sorted.sort}
+        registreringer={sorted.page}
+        loading={sorted.loading}
+        selectedIdentifier={selectedIdentifier}
+        optimisticIdentifier={optimisticIdentifier}
+        href={hrefInOrder}
+        row={row}
+        detail={detail}
+      >
+        {children}
+      </RegistreringTimeline>
+    </div>
+  );
+}
+
+/**
+ * The window in the order the URL names. The layout holding the list isn't
+ * rendered again for a change of search params, so a new order is fetched
+ * here, centered on the open registrering. The old window stays up until it
+ * arrives.
+ */
+function useSortedWindow<T extends Registrering, S extends string>({
+  serverWindow,
+  serverSort,
+  sort,
+  openIdentifier,
+  fetchWindow,
+}: {
+  serverWindow: PaginatedList<T>;
+  serverSort: S;
+  sort: S;
+  openIdentifier: string | undefined;
+  fetchWindow: (
+    sort: S,
+    registrering: string | undefined,
+  ) => Promise<PaginatedList<T>>;
+}): { sort: S; page: PaginatedList<T>; loading: boolean } {
+  const [shown, setShown] = useState({ sort: serverSort, page: serverWindow });
+
+  // A server render in the URL's order (a refresh) takes over. The timeline
+  // merges it into the window it has loaded.
+  const [lastServerWindow, setLastServerWindow] = useState(serverWindow);
+  if (serverWindow !== lastServerWindow) {
+    setLastServerWindow(serverWindow);
+    if (serverSort === sort) {
+      setShown({ sort, page: serverWindow });
+    }
+  }
+
+  // Read as a fetch starts, so opening a row doesn't restart one.
+  const latestRef = useRef({ openIdentifier, fetchWindow });
+  latestRef.current = { openIdentifier, fetchWindow };
+
+  const [failedSort, setFailedSort] = useState<S>();
+  useEffect(() => {
+    if (sort === shown.sort) return;
+    let current = true;
+    setFailedSort(undefined);
+    const { openIdentifier, fetchWindow } = latestRef.current;
+    fetchWindow(sort, openIdentifier).then(
+      (page) => {
+        if (current) setShown({ sort, page });
+      },
+      (error: unknown) => {
+        if (current) setFailedSort(sort);
+        throw error;
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [sort, shown.sort]);
+
+  return { ...shown, loading: sort !== shown.sort && sort !== failedSort };
+}
+
+/** The rows of one window, in one order. */
+function RegistreringTimeline<T extends Registrering>({
+  registreringer,
+  loading,
+  selectedIdentifier,
+  optimisticIdentifier,
+  href,
+  row,
+  detail,
+  children,
+}: {
+  registreringer: PaginatedList<T>;
+  // A window in another order is on its way.
+  loading: boolean;
+  selectedIdentifier: string | undefined;
+  optimisticIdentifier: string | undefined;
+  // `registrering`'s href, or the mappe's without one.
+  href: (registrering?: string) => string;
+  row: (registrering: T) => RegistreringRow;
+  detail: (registrering: T) => ReactNode;
+  children?: ReactNode;
+}) {
+  const { page, extendBackward, extendForward, shift } =
+    useInfiniteScroll(registreringer);
+  const vlistRef = useRef<WindowVirtualizerHandle>(null);
+
   const selectedIndex = useMemo(() => {
     if (!optimisticIdentifier) {
       return -1;
     }
     return page.items.findIndex((r) => hasIdentifier(r, optimisticIdentifier));
   }, [page.items, optimisticIdentifier]);
-
-  // Every in-view link reuses the enhet and mappe identifiers in the URL: a
-  // slug/id swap would change a route param on open/close and remount the
-  // subtree, canceling the transition.
-  const [enhetIdentifier, mappeIdentifier] =
-    matchPath(pathname, routes.mappe) ?? mappeRoute;
-  const mappeHref = toLocalizedPath(
-    languageCode,
-    routes.mappe,
-    enhetIdentifier,
-    mappeIdentifier,
-  );
-  const registreringHref = useCallback(
-    (r: Registrering) =>
-      toLocalizedPath(
-        languageCode,
-        routes.registrering,
-        enhetIdentifier,
-        mappeIdentifier,
-        registreringIdentifier(r),
-      ),
-    [enhetIdentifier, mappeIdentifier, languageCode, routes.registrering],
-  );
 
   // Ref so `scrollToSelected` stays stable when paging shifts the index.
   const selectedIndexRef = useRef(selectedIndex);
@@ -167,76 +349,113 @@ export default function RegistreringList<T extends Registrering>({
     );
 
   return (
-    <div ref={rootRef} className={styles.registreringList}>
-      <div className={styles.listHeader}>
-        <div className={styles.titleGroup}>
-          <h2 className="ds-heading" data-size="2xs">
-            {heading}
-          </h2>
-        </div>
-        <div className={styles.toolbar}>
-          <SortButton />
-        </div>
-      </div>
-
-      {/* No inner scroll region: the window scrolls the list. The extend
-          sentinels sit outside the virtualizer, so they stay mounted at the
-          ends of its full height and leave item indices alone. */}
-      <div className={styles.list}>
-        {page.previous && (
-          <EinScrollTrigger onEnter={extendBackward} rootMargin={EXTEND_MARGIN}>
-            <RegistreringListItemSkeleton index={0} />
-            <RegistreringListItemSkeleton index={1} />
-          </EinScrollTrigger>
-        )}
-        <WindowVirtualizer
-          ref={vlistRef}
-          shift={shift}
-          ssrCount={page.items.length}
-          itemSize={120}
-        >
-          {page.items.map((r, index) => {
-            const selected = index === selectedIndex;
-            return (
-              <RegistreringListItem
-                key={r.id}
-                title={r.offentligTittel}
-                row={row(r)}
-                href={selected ? mappeHref : registreringHref(r)}
-                selected={selected}
-                first={index === 0 && !page.previous}
-                last={index === page.items.length - 1 && !page.next}
-                onExpand={onExpand}
-              >
-                {selected ? expandedContent : null}
-              </RegistreringListItem>
-            );
-          })}
-        </WindowVirtualizer>
-        {page.next && (
-          <EinScrollTrigger onEnter={extendForward} rootMargin={EXTEND_MARGIN}>
-            <RegistreringListItemSkeleton index={2} />
-            <RegistreringListItemSkeleton index={3} />
-          </EinScrollTrigger>
-        )}
-      </div>
+    // No inner scroll region: the window scrolls the list. The extend
+    // sentinels sit outside the virtualizer, so they stay mounted at the ends
+    // of its full height and leave item indices alone.
+    <div ref={rootRef} className={styles.list} aria-busy={loading}>
+      {page.previous && (
+        <EinScrollTrigger onEnter={extendBackward} rootMargin={EXTEND_MARGIN}>
+          <RegistreringListItemSkeleton index={0} />
+          <RegistreringListItemSkeleton index={1} />
+        </EinScrollTrigger>
+      )}
+      <WindowVirtualizer
+        ref={vlistRef}
+        shift={shift}
+        ssrCount={page.items.length}
+        itemSize={120}
+      >
+        {page.items.map((r, index) => {
+          const selected = index === selectedIndex;
+          return (
+            <RegistreringListItem
+              key={r.id}
+              title={r.offentligTittel}
+              row={row(r)}
+              href={selected ? href() : href(registreringIdentifier(r))}
+              selected={selected}
+              first={index === 0 && !page.previous}
+              last={index === page.items.length - 1 && !page.next}
+              onExpand={onExpand}
+            >
+              {selected ? expandedContent : null}
+            </RegistreringListItem>
+          );
+        })}
+      </WindowVirtualizer>
+      {page.next && (
+        <EinScrollTrigger onEnter={extendForward} rootMargin={EXTEND_MARGIN}>
+          <RegistreringListItemSkeleton index={2} />
+          <RegistreringListItemSkeleton index={3} />
+        </EinScrollTrigger>
+      )}
     </div>
   );
 }
 
-function SortButton() {
+function SortMenu<S extends string>({
+  sorts,
+  current,
+  label,
+  href,
+}: {
+  sorts: RegistreringSorts<S>;
+  current: S;
+  label: (sort: S) => string;
+  href: (sort: S) => string;
+}) {
   const t = useTranslation();
+  const [open, setOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const popupId = useId();
 
   return (
-    <EinButton
-      variant="tertiary"
-      icon
-      data-color="neutral"
-      data-size="sm"
-      aria-label={t('searchFilters.sorting')}
-    >
-      <SortDownIcon aria-hidden="true" />
-    </EinButton>
+    <>
+      <EinButton
+        ref={buttonRef}
+        variant="tertiary"
+        icon
+        data-color="neutral"
+        data-size="sm"
+        aria-label={t('searchFilters.sorting')}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={open ? popupId : undefined}
+        onClick={() => setOpen(!open)}
+      >
+        <SortDownIcon aria-hidden="true" />
+      </EinButton>
+      <EinPopup
+        open={open}
+        setOpen={setOpen}
+        anchorRef={buttonRef}
+        // At the end of the row, so it opens leftwards.
+        preferredPosition={['belowRight', 'aboveRight']}
+        portal
+        autoFocus
+        restoreFocus
+        contentProps={{
+          id: popupId,
+          role: 'dialog',
+          'aria-label': t('searchFilters.sorting'),
+        }}
+      >
+        <div className={styles.sortMenu}>
+          {(Object.keys(sorts) as S[]).map((sort) => (
+            <SortOptionLink
+              key={sort}
+              href={href(sort)}
+              current={sort === current}
+              // The list places itself in the new order.
+              scroll={false}
+              onClick={() => setOpen(false)}
+            >
+              {label(sort)}
+            </SortOptionLink>
+          ))}
+        </div>
+      </EinPopup>
+    </>
   );
 }
 

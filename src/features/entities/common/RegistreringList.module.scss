@@ -66,6 +66,22 @@ $railWidth: 2px;
 
 .list {
   overflow-anchor: none;
+  transition: opacity 200ms fx.$easeOut;
+
+  // The window it will give way to, in another order, is on its way.
+  &[aria-busy="true"] {
+    opacity: 0.5;
+  }
+}
+
+.sortMenu {
+  display: grid;
+  padding: var(--ein-half-vertical-spacing) var(--ein-half-horizontal-spacing);
+
+  // As in EinDropdown's menus.
+  :global(.ein-button.ein-button[data-variant="tertiary"]) {
+    padding: var(--ein-half-vertical-spacing) var(--ein-half-horizontal-spacing);
+  }
 }
 
 .item {

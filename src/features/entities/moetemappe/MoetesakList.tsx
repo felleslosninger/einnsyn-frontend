@@ -3,7 +3,12 @@
 import type { Moetemappe, Moetesak, PaginatedList } from '@digdir/einnsyn-sdk';
 import { TasklistIcon } from '@navikt/aksel-icons';
 import RegistreringList from '~/features/entities/common/RegistreringList';
+import {
+  MOETESAK_SORTS,
+  type MoetesakSort,
+} from '~/features/entities/common/registreringSort';
 import MoetesakContainer from '~/features/entities/moetesak/MoetesakContainer';
+import { getMoetesakWindowAction } from '~/features/entities/moetesak/moetesak.actions';
 import { useTranslation } from '~/hooks/useTranslation';
 import { getMoetemappeRoute } from '~/lib/utils/urlGenerators';
 
@@ -37,10 +42,12 @@ function moetesaksnummer(moetesak: Moetesak): string | undefined {
 
 export default function MoetesakList({
   moetesaker,
+  sort,
   moetemappe,
   children,
 }: {
   moetesaker: PaginatedList<Moetesak>;
+  sort: MoetesakSort;
   moetemappe: Moetemappe;
   children?: React.ReactNode;
 }) {
@@ -50,6 +57,12 @@ export default function MoetesakList({
     <RegistreringList
       heading={t('moetesak.labelPluralInMeeting')}
       registreringer={moetesaker}
+      sort={sort}
+      sorts={MOETESAK_SORTS}
+      sortLabel={(sort) => t(`moetesak.sortOptions.${sort}`)}
+      fetchWindow={(sort, moetesak) =>
+        getMoetesakWindowAction(moetemappe.id, moetesak, sort)
+      }
       routes={ROUTES}
       mappeRoute={getMoetemappeRoute(moetemappe)}
       row={(moetesak) => {

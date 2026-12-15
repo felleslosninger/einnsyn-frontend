@@ -272,7 +272,15 @@
       "moetebok": "Møtebok",
       "ukjent": "Ukjent journalpost"
     },
-    "notFound": "Fant ikke journalposten"
+    "notFound": "Fant ikke journalposten",
+    "sortOptions": {
+      "journalpostnummerDesc": "Journalpostnummer, synkende",
+      "journalpostnummerAsc": "Journalpostnummer, stigende",
+      "dokumentetsDatoDesc": "Dokumentdato, synkende",
+      "dokumentetsDatoAsc": "Dokumentdato, stigende",
+      "journaldatoDesc": "Journaldato, synkende",
+      "journaldatoAsc": "Journaldato, stigende"
+    }
   },
   "moetemappe": {
     "label": "Møte",
@@ -302,6 +310,10 @@
       "orientering": "Orienteringssak",
       "referat": "Referatsak",
       "annet": "Annet"
+    },
+    "sortOptions": {
+      "moetesakssekvensnummerAsc": "Møtesaksnummer, stigende",
+      "moetesakssekvensnummerDesc": "Møtesaksnummer, synkende"
     }
   },
   "searchFilters": {

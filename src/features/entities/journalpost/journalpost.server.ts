@@ -2,7 +2,14 @@ import 'server-only';
 
 import type { Journalpost, PaginatedList } from '@digdir/einnsyn-sdk';
 import { cache } from 'react';
-import { getRegistreringWindow } from '~/features/entities/common/registreringWindow.server';
+import {
+  JOURNALPOST_SORTS,
+  type JournalpostSort,
+} from '~/features/entities/common/registreringSort';
+import {
+  dateCursorValue,
+  getRegistreringWindow,
+} from '~/features/entities/common/registreringWindow.server';
 import { cachedApiClient } from '~/lib/api/api.server';
 
 // Everything the open journalpost needs, so a row can open without a fetch.
@@ -35,21 +42,36 @@ export async function getJournalpost(
   return fetchJournalpostDetail(journalpostId);
 }
 
-/** A saksmappe's journalposts, newest first, centered on `journalpostId`. */
+type JournalpostSortBy = (typeof JOURNALPOST_SORTS)[JournalpostSort]['sortBy'];
+
+// A journalpost's /search cursor value in each order.
+const CURSOR_VALUES: Record<
+  JournalpostSortBy,
+  (journalpost: Journalpost) => number | undefined
+> = {
+  journalpostnummer: (journalpost) => journalpost.journalpostnummer,
+  dokumentetsDato: (journalpost) =>
+    dateCursorValue(journalpost.dokumentetsDato),
+  journaldato: (journalpost) => dateCursorValue(journalpost.journaldato),
+};
+
+/** A saksmappe's journalposts in `sort` order, centered on `journalpostId`. */
 export async function getJournalpostWindow(
   saksmappeId: string,
   journalpostId: string | undefined,
+  sort: JournalpostSort,
 ): Promise<PaginatedList<Journalpost>> {
+  const { sortBy, sortOrder } = JOURNALPOST_SORTS[sort];
   return getRegistreringWindow<Journalpost>({
     query: {
       saksmappe: [saksmappeId],
       entity: ['Journalpost'],
-      sortBy: 'journalpostnummer',
-      sortOrder: 'desc',
+      sortBy,
+      sortOrder,
       expand: LIST_EXPAND,
     },
     activeId: journalpostId,
     fetchActive: fetchJournalpostDetail,
-    sortValue: (journalpost) => journalpost.journalpostnummer,
+    sortValue: CURSOR_VALUES[sortBy],
   });
 }

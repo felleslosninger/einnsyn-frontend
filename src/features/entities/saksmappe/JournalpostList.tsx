@@ -11,7 +11,12 @@ import {
   PaperplaneIcon,
 } from '@navikt/aksel-icons';
 import RegistreringList from '~/features/entities/common/RegistreringList';
+import {
+  JOURNALPOST_SORTS,
+  type JournalpostSort,
+} from '~/features/entities/common/registreringSort';
 import JournalpostContainer from '~/features/entities/journalpost/JournalpostContainer';
+import { getJournalpostWindowAction } from '~/features/entities/journalpost/journalpost.actions';
 import {
   getCounterpartType,
   getParties,
@@ -61,10 +66,12 @@ function KindIcon({ kind }: { kind: JournalpostTypeKind | undefined }) {
 
 export default function JournalpostList({
   journalposts,
+  sort,
   saksmappe,
   children,
 }: {
   journalposts: PaginatedList<Journalpost>;
+  sort: JournalpostSort;
   saksmappe: Saksmappe;
   children?: React.ReactNode;
 }) {
@@ -75,6 +82,12 @@ export default function JournalpostList({
     <RegistreringList
       heading={t('journalpost.labelPluralInCase')}
       registreringer={journalposts}
+      sort={sort}
+      sorts={JOURNALPOST_SORTS}
+      sortLabel={(sort) => t(`journalpost.sortOptions.${sort}`)}
+      fetchWindow={(sort, journalpost) =>
+        getJournalpostWindowAction(saksmappe.id, journalpost, sort)
+      }
       routes={ROUTES}
       mappeRoute={getSaksmappeRoute(saksmappe)}
       row={(journalpost) => {

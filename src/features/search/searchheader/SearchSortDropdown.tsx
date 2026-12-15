@@ -1,10 +1,9 @@
 'use client';
 
 import { ArrowsUpDownIcon } from '@navikt/aksel-icons';
-import { EinButton } from '~/components/EinButton/EinButton';
 import { EinDropdown } from '~/components/EinDropdown';
-import { EinLink } from '~/components/EinLink/EinLink';
 import { useOptimisticSearchParams } from '~/components/NavigationProvider/NavigationProvider';
+import SortOptionLink from '~/components/SortOptionLink/SortOptionLink';
 import { useSearchHref } from '~/hooks/useSearchHref';
 import { useTranslation } from '~/hooks/useTranslation';
 import {
@@ -13,7 +12,6 @@ import {
   SORT_OPTIONS,
   type SortOption,
 } from '~/lib/routing/searchParams';
-import cn from '~/lib/utils/className';
 import styles from './SearchSortDropdown.module.scss';
 
 export default function SearchSortDropdown({
@@ -54,25 +52,13 @@ export default function SearchSortDropdown({
       className={className}
     >
       {SORT_OPTIONS.map((key) => (
-        <EinButton
+        <SortOptionLink
           key={key}
-          asChild
-          variant="tertiary"
-          data-color="neutral"
-          className={cn(styles.sortOption, {
-            [styles.active]: key === currentSort,
-          })}
+          href={getSortUrl(key)}
+          current={key === currentSort}
         >
-          <EinLink
-            href={getSortUrl(key)}
-            aria-current={key === currentSort ? 'true' : undefined}
-          >
-            <span className={styles.sortOptionInner}>
-              <span className={styles.radioIndicator} aria-hidden="true" />
-              {t(`searchFilters.sortOptions.${key}`)}
-            </span>
-          </EinLink>
-        </EinButton>
+          {t(`searchFilters.sortOptions.${key}`)}
+        </SortOptionLink>
       ))}
     </EinDropdown>
   );

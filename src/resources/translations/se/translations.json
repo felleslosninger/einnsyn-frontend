@@ -272,7 +272,15 @@
       "moetebok": "Čoahkkingirji",
       "ukjent": "Dovdameahttun journalapoasta"
     },
-    "notFound": "Journalapoasta ii gávdnon"
+    "notFound": "Journalapoasta ii gávdnon",
+    "sortOptions": {
+      "journalpostnummerDesc": "Journalapoastanummar, vuollásdoallo",
+      "journalpostnummerAsc": "Journalapoastanummar, bajásdoallo",
+      "dokumentetsDatoDesc": "Dokumeantadáhton, vuollásdoallo",
+      "dokumentetsDatoAsc": "Dokumeantadáhton, bajásdoallo",
+      "journaldatoDesc": "Journaladáhton, vuollásdoallo",
+      "journaldatoAsc": "Journaladáhton, bajásdoallo"
+    }
   },
   "moetemappe": {
     "label": "Čoahkkin",
@@ -302,6 +310,10 @@
       "orientering": "Diehtojuohkinášši",
       "referat": "Referáhttaášši",
       "annet": "Eará"
+    },
+    "sortOptions": {
+      "moetesakssekvensnummerAsc": "Čoahkkináššinummar, bajásdoallo",
+      "moetesakssekvensnummerDesc": "Čoahkkináššinummar, vuollásdoallo"
     }
   },
   "searchFilters": {

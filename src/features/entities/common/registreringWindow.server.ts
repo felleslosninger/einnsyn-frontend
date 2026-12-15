@@ -21,6 +21,13 @@ async function search<T extends Registrering>(
   return page as PaginatedList<T>;
 }
 
+// A date's /search cursor value: epoch ms at UTC midnight, which is what
+// `Date.parse` makes of a date-only string.
+export function dateCursorValue(date: string | undefined): number | undefined {
+  const value = date ? Date.parse(date) : Number.NaN;
+  return Number.isNaN(value) ? undefined : value;
+}
+
 // The API's maximum page size, and how many pages to read before giving up.
 const SCAN_PAGE_SIZE = 100;
 const SCAN_MAX_PAGES = 5;

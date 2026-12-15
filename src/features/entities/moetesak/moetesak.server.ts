@@ -2,6 +2,10 @@ import 'server-only';
 
 import type { Moetesak, PaginatedList } from '@digdir/einnsyn-sdk';
 import { cache } from 'react';
+import {
+  MOETESAK_SORTS,
+  type MoetesakSort,
+} from '~/features/entities/common/registreringSort';
 import { getRegistreringWindow } from '~/features/entities/common/registreringWindow.server';
 import { cachedApiClient } from '~/lib/api/api.server';
 
@@ -21,22 +25,24 @@ export async function getMoetesak(moetesakId: string): Promise<Moetesak> {
   return fetchMoetesakDetail(moetesakId);
 }
 
-/** A moetemappe's moetesaker in agenda order, centered on `moetesakId`. */
+/** A moetemappe's moetesaker in `sort` order, centered on `moetesakId`. */
 export async function getMoetesakWindow(
   moetemappeId: string,
   moetesakId: string | undefined,
+  sort: MoetesakSort,
 ): Promise<PaginatedList<Moetesak>> {
+  const { sortBy, sortOrder } = MOETESAK_SORTS[sort];
   return getRegistreringWindow<Moetesak>({
     query: {
       moetemappe: [moetemappeId],
       entity: ['Moetesak'],
-      // Sorts a moetesak by its moetesakssekvensnummer.
-      sortBy: 'sakssekvensnummer',
-      sortOrder: 'asc',
+      sortBy,
+      sortOrder,
       expand: EXPAND,
     },
     activeId: moetesakId,
     fetchActive: fetchMoetesakDetail,
+    // `sakssekvensnummer` sorts a moetesak by its moetesakssekvensnummer.
     sortValue: (moetesak) => moetesak.moetesakssekvensnummer,
   });
 }
