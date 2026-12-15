@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowsUpDownIcon } from '@navikt/aksel-icons';
+import { SortDownIcon } from '@navikt/aksel-icons';
 import { EinDropdown } from '~/components/EinDropdown';
 import { useOptimisticSearchParams } from '~/components/NavigationProvider/NavigationProvider';
 import SortOptionLink from '~/components/SortOptionLink/SortOptionLink';
@@ -31,7 +31,7 @@ export default function SearchSortDropdown({
     <EinDropdown
       trigger={
         <span className={styles.sortTrigger}>
-          <ArrowsUpDownIcon
+          <SortDownIcon
             aria-hidden="true"
             focusable="false"
             className={styles.sortIcon}
