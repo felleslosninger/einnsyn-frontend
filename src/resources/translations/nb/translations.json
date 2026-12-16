@@ -112,6 +112,7 @@
       "confirmDelete": "Jeg bekrefter at virksomheten skal slettes",
       "confirmHide": "Jeg bekrefter at virksomheten skal skjules",
       "confirmRequired": "Du må bekrefte før du kan fortsette.",
+      "createdReturning": "Virksomheten er opprettet. Går tilbake til oversikten …",
       "showTitle": "Vise virksomheten?",
       "showMessage": "$1 vises igjen. Publisert innhold blir tilgjengelig for offentligheten, med mindre en overordnet virksomhet er skjult.",
       "requiredTag": "Må fylles ut",

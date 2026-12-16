@@ -112,6 +112,7 @@
       "confirmDelete": "Eg stadfestar at verksemda skal slettast",
       "confirmHide": "Eg stadfestar at verksemda skal skjulast",
       "confirmRequired": "Du må stadfeste før du kan halde fram.",
+      "createdReturning": "Verksemda er oppretta. Går tilbake til oversikta …",
       "showTitle": "Vise verksemda?",
       "showMessage": "$1 blir vist igjen. Publisert innhald blir tilgjengeleg for ålmenta, med mindre ei overordna verksemd er skjult.",
       "requiredTag": "Må fyllast ut",

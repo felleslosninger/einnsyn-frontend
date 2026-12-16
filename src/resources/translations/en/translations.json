@@ -112,6 +112,7 @@
       "confirmDelete": "I confirm that the organisation is to be deleted",
       "confirmHide": "I confirm that the organisation is to be hidden",
       "confirmRequired": "You must confirm before you can continue.",
+      "createdReturning": "The organisation has been created. Returning to the overview …",
       "showTitle": "Show the organisation?",
       "showMessage": "$1 will be shown again. Published content becomes available to the public, unless a parent organisation is hidden.",
       "requiredTag": "Required",

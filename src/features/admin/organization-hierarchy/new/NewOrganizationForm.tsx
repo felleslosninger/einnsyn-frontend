@@ -21,7 +21,6 @@ import {
 } from 'react';
 import { EinButton } from '~/components/EinButton/EinButton';
 import { EinLink } from '~/components/EinLink/EinLink';
-import { useNavigation } from '~/components/NavigationProvider/NavigationProvider';
 import { useTranslation } from '~/hooks/useTranslation';
 import { organizationOverviewHref } from '../../adminRoutes';
 import FieldLabel, { useFieldLabels } from '../FieldLabel';
@@ -46,7 +45,6 @@ export default function NewOrganizationForm({
   adminEnhetId: string;
 }) {
   const t = useTranslation();
-  const navigation = useNavigation();
   const summaryRef = useRef<ComponentRef<typeof ErrorSummary>>(null);
   const [eFormidling, setEFormidling] = useState(false);
   const [state, formAction, isPending] = useActionState(
@@ -55,11 +53,12 @@ export default function NewOrganizationForm({
   );
   useEffect(() => {
     if (state.id) {
-      navigation.push(organizationOverviewHref(adminEnhetId, state.id));
+      // A full page load, as the router can fetch the overview without showing it
+      window.location.assign(organizationOverviewHref(adminEnhetId, state.id));
     } else if (state.errors) {
       summaryRef.current?.focus();
     }
-  }, [state, navigation, adminEnhetId]);
+  }, [state, adminEnhetId]);
 
   // Not `<form action>`, which would reset the fields when validation fails
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
@@ -227,6 +226,12 @@ export default function NewOrganizationForm({
 
       {state.failed && (
         <Alert data-color="danger">{t('admin.organization.saveError')}</Alert>
+      )}
+
+      {state.id && (
+        <Alert data-color="success" role="status">
+          {t('admin.organization.createdReturning')}
+        </Alert>
       )}
 
       <div className={styles.buttons}>
