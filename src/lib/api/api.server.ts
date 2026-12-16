@@ -1,6 +1,6 @@
 import 'server-only';
 
-import EInnsynClient from '@digdir/einnsyn-sdk';
+import EInnsynClient, { EInnsynError } from '@digdir/einnsyn-sdk';
 import { cache } from 'react';
 import { getAuth } from '~/lib/auth/authCookie.server';
 
@@ -33,3 +33,10 @@ export const getPublicApiClient = async () => {
 };
 
 export const cachedPublicApiClient = cache(getPublicApiClient);
+
+// For `.catch`: an API error becomes undefined. Next's control-flow errors
+// must propagate.
+export const undefinedOnApiError = (error: unknown) => {
+  if (error instanceof EInnsynError) return undefined;
+  throw error;
+};
