@@ -17,10 +17,7 @@ import { logger } from '~/lib/utils/logger';
 import styles from './List.module.scss';
 
 export type ListPageType =
-  | 'savedSearches'
-  | 'savedCases'
-  | 'savedMeetings'
-  | 'accessRequests';
+  'savedSearches' | 'savedCases' | 'savedMeetings' | 'accessRequests';
 
 type ApiClient = Awaited<ReturnType<typeof cachedApiClient>>;
 
