@@ -15,26 +15,26 @@
     "test": "node --test --import=tsx --conditions=react-server --experimental-test-module-mocks"
   },
   "dependencies": {
-    "@digdir/designsystemet-css": "^1.24.1",
-    "@digdir/designsystemet-react": "^1.24.1",
-    "@digdir/einnsyn-sdk": "^1.7.0",
-    "@navikt/aksel-icons": "^8.23.2",
+    "@digdir/designsystemet-css": "^1.25.0",
+    "@digdir/designsystemet-react": "^1.25.0",
+    "@digdir/einnsyn-sdk": "^1.8.0",
+    "@navikt/aksel-icons": "^8.24.0",
     "@opentelemetry/api": "^1.9.1",
     "@vercel/otel": "^2.3.0",
-    "next": "^16.4.6",
+    "next": "^16.5.1",
     "openid-client": "^6.9.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sass": "^1.108.2",
+    "sass": "^1.109.0",
     "server-only": "^0.0.1",
-    "virtua": "^0.55.0"
+    "virtua": "^0.56.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.9",
-    "@types/node": "^26.6.11",
+    "@biomejs/biome": "^2.6.11",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2"
   }
 }

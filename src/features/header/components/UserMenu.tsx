@@ -6,6 +6,7 @@ import { EinButton } from '~/components/EinButton/EinButton';
 import { EinLink } from '~/components/EinLink/EinLink';
 import EinPopup from '~/components/EinPopup/EinPopup';
 import { useSessionData } from '~/components/SessionDataProvider/SessionDataProvider';
+import { adminHref, adminRoutes } from '~/features/admin/adminRoutes';
 import { brukerRoutes } from '~/features/bruker/brukerRoutes';
 import { useLanguageCode } from '~/hooks/useLanguageCode';
 import { useTranslation } from '~/hooks/useTranslation';
@@ -97,7 +98,7 @@ export function BrukerMenuContent({ authInfo }: DropdownContentProps) {
 
       <div
         className={cn(
-          styles['bruker-dropdown-content-section-links'],
+          styles['dropdown-content-section-links'],
           'header-dropdown-content-section',
         )}
       >
@@ -147,6 +148,7 @@ export function EnhetMenuButton({
 
 export function EnhetMenuContent({ authInfo }: DropdownContentProps) {
   const t = useTranslation();
+  const { orgnummer } = authInfo;
   return (
     <div
       className={cn(
@@ -160,24 +162,32 @@ export function EnhetMenuContent({ authInfo }: DropdownContentProps) {
           'header-dropdown-content-section',
         )}
       >
-        <span data-size="sm">{t('site.loggedInAsLabel')}</span>
+        <span data-size="sm">{t('site.loggedInAs')}</span>
         <br />
         <strong>{authInfo.enhet?.navn ?? authInfo.orgnummer}</strong>
       </div>
       <div
         className={cn(
+          authInfo.enhet && styles['dropdown-content-section-links'],
           styles['enhet-dropdown-content-section'],
           'header-dropdown-content-section',
         )}
       >
-        {authInfo.enhet && (
-          <div>
-            <EinLink href={`/admin/${authInfo.orgnummer}/api-keys`}>
-              {t('admin.apiKey.labelPlural')}
-            </EinLink>
-          </div>
-        )}
-        {!authInfo.enhet && 'This organization is not registered in eInnsyn.'}
+        {authInfo.enhet && orgnummer
+          ? adminRoutes.map(({ path, translationKey }) => (
+              <EinButton
+                key={path}
+                asChild
+                variant="tertiary"
+                data-color="neutral"
+                fullWidth
+              >
+                <EinLink unstyled href={adminHref(orgnummer, path)}>
+                  {t(translationKey)}
+                </EinLink>
+              </EinButton>
+            ))
+          : 'This organization is not registered in eInnsyn.'}
       </div>
       <div
         className={cn(

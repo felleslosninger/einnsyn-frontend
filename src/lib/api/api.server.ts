@@ -4,14 +4,19 @@ import EInnsynClient from '@digdir/einnsyn-sdk';
 import { cache } from 'react';
 import { getAuth } from '~/lib/auth/authCookie.server';
 
+// Service key for requests without user credentials. The SDK sends an apiKey
+// instead of a jwt, so it must never be combined with a user's token.
+const serviceApiKey = process.env.API_KEY || undefined;
+
 export const getApiClient = async () => {
   const auth = await getAuth();
+  const hasUserCredentials = !!(auth?.accessToken || auth?.apiKey);
 
   return new EInnsynClient({
     appInfo: 'eInnsyn frontend',
     baseUrl: process.env.API_URL,
     jwt: auth?.accessToken,
-    apiKey: auth?.apiKey,
+    apiKey: hasUserCredentials ? auth?.apiKey : serviceApiKey,
   });
 };
 
@@ -23,6 +28,7 @@ export const getPublicApiClient = async () => {
   return new EInnsynClient({
     appInfo: 'eInnsyn frontend',
     baseUrl: process.env.API_URL,
+    apiKey: serviceApiKey,
   });
 };
 
