@@ -1,12 +1,15 @@
 import 'server-only';
 
-import {
-  EInnsynError,
-  type Journalpost,
-  type PaginatedList,
-  type SearchParameters,
-} from '@digdir/einnsyn-sdk';
+import type { Journalpost, PaginatedList } from '@digdir/einnsyn-sdk';
 import { cache } from 'react';
+import {
+  JOURNALPOST_SORTS,
+  type JournalpostSort,
+} from '~/features/entities/common/registreringSort';
+import {
+  dateCursorValue,
+  getRegistreringWindow,
+} from '~/features/entities/common/registreringWindow.server';
 import { cachedApiClient } from '~/lib/api/api.server';
 
 // Everything the open journalpost needs, so a row can open without a fetch.
@@ -39,61 +42,36 @@ export async function getJournalpost(
   return fetchJournalpostDetail(journalpostId);
 }
 
-// A saksmappe's journalposts via /search, the only endpoint that sorts by a
-// property (the saksmappe's own list sorts by id).
-async function searchJournalposts(
-  saksmappeId: string,
-  parameters: SearchParameters,
-): Promise<PaginatedList<Journalpost>> {
-  const apiClient = await cachedApiClient();
-  const page = await apiClient.search.search({
-    saksmappe: [saksmappeId],
-    entity: ['Journalpost'],
-    sortBy: 'journalpostnummer',
-    sortOrder: 'desc',
-    expand: LIST_EXPAND,
-    ...parameters,
-  });
-  return page as PaginatedList<Journalpost>;
-}
+type JournalpostSortBy = (typeof JOURNALPOST_SORTS)[JournalpostSort]['sortBy'];
 
-// Initial server-side window: the first page, or for a deep link to a specific
-// journalpost a page of items on each side of `active`, with `active` in the
-// middle. The client scrolls the (independently scrollable) list to `active` on
-// mount, so it lands at the top of the list with the earlier items preloaded
-// just above it (ready for the detail pane's "previous" navigation and for
-// scrolling up), and either edge extends as the user scrolls.
+// A journalpost's /search cursor value in each order.
+const CURSOR_VALUES: Record<
+  JournalpostSortBy,
+  (journalpost: Journalpost) => number | undefined
+> = {
+  journalpostnummer: (journalpost) => journalpost.journalpostnummer,
+  dokumentetsDato: (journalpost) =>
+    dateCursorValue(journalpost.dokumentetsDato),
+  journaldato: (journalpost) => dateCursorValue(journalpost.journaldato),
+};
+
+/** A saksmappe's journalposts in `sort` order, centered on `journalpostId`. */
 export async function getJournalpostWindow(
   saksmappeId: string,
   journalpostId: string | undefined,
-  pageSize = 25,
+  sort: JournalpostSort,
 ): Promise<PaginatedList<Journalpost>> {
-  // The cursor needs the active journalpost's sort value and canonical id (the
-  // URL param can be a slug), so fetch it first. Use the detail expand, so the
-  // detail page can reuse the request-cached result.
-  const active = journalpostId
-    ? await fetchJournalpostDetail(journalpostId).catch((error: unknown) => {
-        // One that fails to load leaves the list valid. Only API errors:
-        // Next's control-flow errors must propagate.
-        if (error instanceof EInnsynError) return undefined;
-        throw error;
-      })
-    : undefined;
-
-  if (!active) {
-    return searchJournalposts(saksmappeId, { limit: pageSize });
-  }
-
-  // A /search cursor is [sort value, id].
-  const cursor = [String(active.journalpostnummer), active.id];
-  const [before, after] = await Promise.all([
-    searchJournalposts(saksmappeId, { endingBefore: cursor, limit: pageSize }),
-    searchJournalposts(saksmappeId, { startingAfter: cursor, limit: pageSize }),
-  ]);
-
-  return {
-    items: [...before.items, active, ...after.items],
-    previous: before.previous,
-    next: after.next,
-  };
+  const { sortBy, sortOrder } = JOURNALPOST_SORTS[sort];
+  return getRegistreringWindow<Journalpost>({
+    query: {
+      saksmappe: [saksmappeId],
+      entity: ['Journalpost'],
+      sortBy,
+      sortOrder,
+      expand: LIST_EXPAND,
+    },
+    activeId: journalpostId,
+    fetchActive: fetchJournalpostDetail,
+    sortValue: CURSOR_VALUES[sortBy],
+  });
 }
