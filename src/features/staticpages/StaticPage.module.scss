@@ -4,15 +4,19 @@
 }
 
 .grid {
+  --row-gap: var(--ds-size-10);
+
   display: grid;
-  gap: var(--ds-size-12) var(--ds-size-8);
+  gap: var(--row-gap) var(--ds-size-8);
+  // Body text spanning two of the three columns gets about 65ch.
+  max-width: 100ch;
+  text-wrap: pretty;
 }
 
 .lead {
-  max-width: 60ch;
   color: var(--ds-color-neutral-text-default);
-  text-wrap: pretty;
   margin-top: var(--ein-half-horizontal-spacing);
+  margin-bottom: var(--ein-half-horizontal-spacing);
 }
 
 .highlights {
@@ -46,7 +50,7 @@
 .section {
   display: grid;
   gap: var(--ds-size-4) var(--ds-size-8);
-  padding-top: var(--ds-size-8);
+  padding-top: var(--row-gap);
   border-top: var(--ds-border-width-default) solid
     var(--ds-color-neutral-border-subtle);
 }
@@ -55,7 +59,6 @@
   display: grid;
   justify-items: start;
   gap: var(--ds-size-4);
-  max-width: 65ch;
 }
 
 .links {
@@ -81,6 +84,7 @@
 
 .note {
   color: var(--ds-color-neutral-text-subtle);
+  font-style: italic;
 }
 
 // Use subgrid to align section headings and body text with the highlights.
@@ -97,6 +101,10 @@
   .section {
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
+  }
+
+  .section {
+    align-items: baseline;
   }
 
   .sectionBody {

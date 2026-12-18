@@ -22,7 +22,7 @@ export function StaticPage({
           </div>
         </div>
       </div>
-      <div className="container-post" />
+      <div className="container-post collapsible" />
     </div>
   );
 }
