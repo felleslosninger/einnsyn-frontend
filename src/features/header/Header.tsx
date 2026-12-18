@@ -10,6 +10,7 @@ import { EnhetProvider } from '~/components/EnhetProvider/EnhetProvider';
 import Logo from '~/components/Logo';
 import { useNavigation } from '~/components/NavigationProvider/NavigationProvider';
 import { SearchField } from '~/components/SearchField/SearchField';
+import useIsChanged from '~/hooks/useIsChanged';
 import { resetScrollDirection, useScrollState } from '~/hooks/useScrollState';
 import type { TrimmedEnhet } from '~/lib/enhet/enhet';
 import { resolvePath } from '~/lib/routing/pathname';
@@ -29,8 +30,8 @@ export default function Header({
   children,
   initialEnhets,
 }: {
-  // The header's second row: search tabs, a breadcrumb trail, admin tabs. The
-  // search field is not part of this — it lives here so it survives navigation.
+  // The route supplies tabs, breadcrumbs or a page title. Keeping the search
+  // field outside this slot preserves it across routes that share it.
   children: React.ReactNode;
   initialEnhets?: readonly TrimmedEnhet[];
 }) {
@@ -117,32 +118,46 @@ export default function Header({
     setFlowHeight(headerHeight);
   }
 
+  const isScrolled = !isHome && isScrollingDown;
   const headerClassName = cn(styles.header, {
     'section-home': isHome,
-    [styles.scrolled]: !isHome && isScrollingDown,
+    [styles.scrolled]: isScrolled,
+    // HeaderTitle uses this global class to shrink with the header.
+    'header-scrolled': isScrolled,
     [styles.stuck]: isStuck,
   });
 
-  // Only the home <-> inner morph runs here. Every other route change leaves
-  // the header's own layout alone — the field is persistent and the second row
-  // has its own transition below — so the dependency deliberately does not
-  // include the section, which would snapshot and replace an element that would
-  // otherwise just update in place.
-  const headerTransitionDeps = [isHome ? 'home' : 'inner'];
-  // The second row swaps when the row it shows does: search tabs, breadcrumb,
-  // admin tabs. Every section with search results shows the search tabs (the
-  // landing page hides them), so moving among those is not a change.
+  // The second row handles section changes independently. Including section
+  // here would snapshot the entire header just to replace tabs with breadcrumbs.
+  const headerTransitionDeps = [isHome, hasSearchField];
+
+  // If the search field appears or disappears, fade between layouts. When
+  // both pages have it, animate it between its home and inner-page positions.
+  // Keep that choice across renders until the next layout change.
+  const swap = useRef(false);
+  const layoutChange = useIsChanged(headerTransitionDeps, true);
+  if (layoutChange) {
+    swap.current = layoutChange.previous?.[1] !== hasSearchField;
+  }
+
+  // Reuse the search tabs across results pages and the home page, where
+  // CSS hides them.
   const secondRowTransitionDeps = [
     showsSearchResults(optimisticPathname) ? 'search' : section,
   ];
-  // Flies a frozen copy of the incoming header from the outgoing one's place to
-  // its own layout. Reads nothing from render: EinTransition re-runs its current
-  // step whenever the events object changes.
+
+  // Read the transition choice from a ref so the events object stays stable.
+  // EinTransition restarts the current step if that object changes.
   const headerTransitionEvents = useMemo<
     EinTransitionEvents<typeof headerTransitionDeps>
   >(
     () => ({
       onInitTransition: async (snapshot) => {
+        // React updates the live wrapper after EinTransition copies it.
+        // Sync the snapshot's .swap class with the current transition.
+        snapshot.classList.toggle(styles.swap, swap.current);
+        if (swap.current) return;
+
         const outgoingHeader = snapshot.querySelector('header');
         const liveHeader = headerRef.current;
         if (!outgoingHeader || !liveHeader) {
@@ -282,10 +297,15 @@ export default function Header({
   return (
     <EinTransition
       dependencies={headerTransitionDeps}
+      loading={swap.current && loading}
       events={headerTransitionEvents}
+      withClassNames
     >
       <div
-        className={cn({ [styles.sticky]: !isHome })}
+        className={cn({
+          [styles.sticky]: !isHome,
+          [styles.swap]: swap.current,
+        })}
         style={
           isStuck && flowHeight !== null
             ? { height: `${flowHeight}px` }
@@ -314,12 +334,8 @@ export default function Header({
                 </EnhetProvider>
               )}
 
-              {/* The second row is the only part that changes between routes,
-                  so it is what gets snapshotted and swapped. EinTransition
-                  holds the outgoing row on screen through `waitForLoad` — the
-                  breadcrumb needs a server fetch — and poses the incoming one
-                  before revealing it. `withClassNames` means the motion itself
-                  is CSS; nothing here measures anything. */}
+              {/* The row can fade out immediately, but the next breadcrumb
+                  may need data from the server before it can fade in. */}
               <EinTransition
                 dependencies={secondRowTransitionDeps}
                 loading={loading}

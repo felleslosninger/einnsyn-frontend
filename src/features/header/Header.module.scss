@@ -16,6 +16,9 @@
 
 .header {
   --header-primary-row-offset: calc(var(--ds-size-1) + var(--ds-border-width-default));
+  // Resolve --ds-size-12 here so the title uses the same minimum height
+  // as the logo and menu even inside the smaller second row.
+  --header-primary-row-height: var(--ds-size-12);
 
   >.containerWrapper>.containerPre,
   >.containerWrapper>.container,
@@ -130,12 +133,8 @@
   }
 }
 
-// The header's second row, normally a `HeaderBar`. It is the only part that
-// changes between routes, so it is what EinTransition snapshots and swaps.
-//
-// Don't declare a font size here: `data-size` rescales the `--ds-font-size-*`
-// tokens. It is there for the spacing tokens. Height is reserved because
-// mid-swap the row briefly has no children.
+// Reserve space while the row is empty between routes. The row uses
+// data-size="sm" for spacing, so leave font sizing to its children.
 .secondRow {
   min-height: headerRow.$bar-height;
 
@@ -185,10 +184,49 @@
   transition: opacity 200ms fx.$easeOut;
 }
 
+// When the search field appears or disappears, only the field and second row
+// fade. EinTransition reads the wrapper's duration to decide how long to wait,
+// so the wrapper needs the same duration even though its opacity never changes.
+$swapExitDuration: 120ms; // Keep this shorter than the page fade-out in PageTransition.
+$swapEnterDuration: 200ms;
+
+.swap:global(.ein-transition-exit-transition) {
+  transition: opacity $swapExitDuration;
+
+  .searchForm,
+  .secondRow {
+    opacity: 0;
+    transition: opacity $swapExitDuration fx.$easeOutQuart;
+  }
+}
+
+// The second row transitions independently. Its outgoing snapshot may still
+// be mounted, so hide it before it can add height to the new header.
+.swap:global(.ein-transition-init-enter-transition) {
+  .secondRow[inert] {
+    display: none;
+  }
+
+  .searchForm {
+    opacity: 0;
+  }
+}
+
+// The init-enter class stays on the wrapper, so this rule must come after
+// it to override the search field's initial opacity.
+.swap:global(.ein-transition-enter-transition) {
+  transition: opacity $swapEnterDuration;
+
+  .searchForm {
+    opacity: 1;
+    transition: opacity $swapEnterDuration fx.$easeOutQuart;
+  }
+}
+
 .logoLink {
   display: inline-flex;
   align-items: center;
-  min-height: var(--ds-size-12);
+  min-height: var(--header-primary-row-height);
   margin-top: var(--header-primary-row-offset);
   padding: var(--ds-size-2) 0;
   background-color: transparent;
@@ -217,7 +255,7 @@
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  min-height: var(--ds-size-12);
+  min-height: var(--header-primary-row-height);
   margin-top: var(--header-primary-row-offset);
   gap: var(--ds-size-2);
 }

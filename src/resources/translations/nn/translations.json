@@ -331,6 +331,77 @@
     "privacy": "Personvernerklæring",
     "accessibility": "Tilgjengelegheitserklæring"
   },
+  "about": {
+    "title": "Om eInnsyn",
+    "lead": "Velkomen til eInnsyn – ei søketeneste for alle som leitar etter informasjon frå offentleg sektor. Leitar du etter eit offentleg dokument? Målet vårt er å gjere det lettare å finne – for deg og alle innbyggjarane i Noreg.",
+    "search": {
+      "title": "Søk i postjournalar og møte",
+      "text": "Her finn du postjournalar frå statlege, kommunale og fylkeskommunale verksemder, og informasjon om møte i politiske utval. Du kan søke fritt, utan å logge inn."
+    },
+    "order": {
+      "title": "Bestill innsyn",
+      "text": "Er eit dokument ikkje publisert i fulltekst, kan du bestille innsyn – gratis og utan å opprette konto. Verksemda som har dokumentet, behandlar innsynskravet og svarar deg på e-post."
+    },
+    "shared": {
+      "title": "Felles innsynsløysing",
+      "text": "eInnsyn er ei felles innsynsløysing for stat, kommunar og fylkeskommunar. Løysinga skal bidra til meir openheit i forvaltninga og gjere det lettare å finne informasjon om offentleg saksbehandling."
+    },
+    "contact": {
+      "title": "Kontakt oss",
+      "text": "Har du spørsmål om eInnsyn, har du funne ein feil, eller har du forslag til forbetringar? Ta kontakt med brukarstøtta i Digitaliseringsdirektoratet (Digdir). Jo meir du fortel om kva du prøvde å gjere og kva som skjedde, jo lettare er det for oss å hjelpe.",
+      "caseQuestions": "Spørsmål om ei sak, eit dokument eller eit innsynskrav må du rette til verksemda som har dokumentet."
+    },
+    "organizations": {
+      "title": "Registrer verksemda di i eInnsyn",
+      "text": "Statlege verksemder, kommunar og fylkeskommunar kan publisere postjournalar og møtedokument i eInnsyn. Etter digitaliseringsrundskrivet bør dei aller fleste statlege verksemder gjere postjournalane sine tilgjengelege i eInnsyn, og bruk av eInnsyn er tilrådd for kommunar og fylkeskommunar.",
+      "getStarted": "Sjå kva verksemda di må gjere for å kome i gang"
+    }
+  },
+  "privacy": {
+    "title": "Personvernerklæring",
+    "lead": "Du kan søkje og lese i eInnsyn utan å logge inn og utan å oppgi noko om deg sjølv. Her forklarer vi kva personopplysningar vi behandlar når du bestiller innsyn eller har ein brukarkonto, og kva rettar du har.",
+    "email": {
+      "title": "Berre e-postadressa di",
+      "text": "Vi spør aldri om anna enn e-postadressa di, og eit passord dersom du lagar ein brukarkonto."
+    },
+    "tracking": {
+      "title": "Inga sporing",
+      "text": "Vi brukar ikkje verktøy for statistikk eller analyse som kan spore deg. Informasjonskapslar brukar vi berre til innlogging og innstillingane dine."
+    },
+    "control": {
+      "title": "Du bestemmer",
+      "text": "Du kan endre e-postadressa di eller slette brukarkontoen din når du vil, på profilsida."
+    },
+    "responsible": {
+      "title": "Kven som er ansvarleg",
+      "text": "Digitaliseringsdirektoratet (Digdir) driv eInnsyn og er ansvarleg for opplysningane du gir oss når du bestiller innsyn eller lagar ein brukarkonto.",
+      "publishers": "Finn du opplysningar om deg sjølv i ein postjournal eller eit dokument, må du kontakte verksemda som har publisert dei."
+    },
+    "order": {
+      "title": "Når du bestiller innsyn",
+      "text": "Når du bestiller innsyn, spør vi berre om e-postadressa di. Er du ikkje logga inn, får du først ein e-post med ei lenke der du stadfestar at adressa er di.",
+      "agency": "Bestillinga går til verksemda som har dokumenta. Verksemda får e-postadressa di og ei liste over dokumenta du har bestilt, og svarer deg på e-post."
+    },
+    "account": {
+      "title": "Når du har brukarkonto",
+      "text": "Lagar du ein brukarkonto, lagrar vi e-postadressa di og eit passord som ingen kan lese, heller ikkje vi. Vi lagrar òg innsynskrava du sender medan du er logga inn, og søka og sakene du lagrar.",
+      "email": "Det er denne e-postadressa verksemdene svarer deg på, og dit vi sender varsel dersom du har bedt om å bli varsla om nye treff.",
+      "delete": "Du kan endre e-postadressa og passordet eller slette kontoen på profilsida. Slettar du kontoen, slettar vi òg innsynskrava, søka og sakene dine."
+    },
+    "cookies": {
+      "title": "Informasjonskapslar",
+      "text": "Vi brukar berre informasjonskapslar som eInnsyn treng for å verke:",
+      "login": "Innlogging – held deg innlogga, og blir sletta når du loggar ut eller innlogginga går ut.",
+      "settings": "Innstillingar – blir lagra i eitt år dersom du endrar språk, fargevalg eller om du vil forbli innlogga.",
+      "noTracking": "Vi brukar ikkje informasjonskapslar til statistikk, analyse eller marknadsføring. Informasjonskapslar som trengst for at nettstaden skal verke, krev ikkje samtykke, så vi spør deg ikkje om det."
+    },
+    "rights": {
+      "title": "Rettane dine",
+      "text": "Du har rett til å få vite kva opplysningar vi har om deg, og til å få dei retta eller sletta. Kontakt personvernombodet i Digdir. Du får svar innan 30 dagar, og det kostar ingenting.",
+      "complaint": "Meiner du at vi behandlar personopplysningar i strid med regelverket, kan du klage til Datatilsynet.",
+      "datatilsynet": "Datatilsynet"
+    }
+  },
   "bruker": {
     "title": "Mitt eInnsyn",
     "accessRequests": "Innsynskrav",

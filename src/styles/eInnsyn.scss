@@ -88,7 +88,7 @@ body {
   }
 
   @include mq.medium {
-    >.container-pre.collapsible {
+    >:is(.container-pre, .container-post).collapsible {
       width: 0;
       display: none;
     }

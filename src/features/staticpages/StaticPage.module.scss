@@ -1,0 +1,123 @@
+.page {
+  container-type: inline-size;
+  padding-block-end: var(--ds-size-18);
+}
+
+.grid {
+  --row-gap: var(--ds-size-10);
+
+  display: grid;
+  gap: var(--row-gap) var(--ds-size-8);
+  // Body text spanning two of the three columns gets about 65ch.
+  max-width: 100ch;
+  text-wrap: pretty;
+}
+
+.lead {
+  color: var(--ds-color-neutral-text-default);
+  margin-top: var(--ein-half-horizontal-spacing);
+  margin-bottom: var(--ein-half-horizontal-spacing);
+}
+
+.highlights {
+  display: grid;
+  gap: var(--ds-size-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// The icon spans both text rows until the highlights sit side by side.
+.highlight {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: var(--ds-size-1) var(--ds-size-5);
+}
+
+.highlightIcon {
+  grid-row: span 2;
+  display: inline-grid;
+  place-items: center;
+  width: var(--ds-size-12);
+  height: var(--ds-size-12);
+  border-radius: var(--ds-border-radius-full);
+  background: var(--ds-color-accent-surface-tinted);
+  color: var(--ds-color-accent-text-subtle);
+  font-size: var(--ds-size-7);
+}
+
+.section {
+  display: grid;
+  gap: var(--ds-size-4) var(--ds-size-8);
+  padding-top: var(--row-gap);
+  border-top: var(--ds-border-width-default) solid
+    var(--ds-color-neutral-border-subtle);
+}
+
+.sectionBody {
+  display: grid;
+  justify-items: start;
+  gap: var(--ds-size-4);
+}
+
+.links {
+  display: grid;
+  gap: var(--ds-size-2);
+  margin: 0;
+  padding: 0;
+  font-style: normal;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-size-2);
+
+  > svg {
+    flex: none;
+    color: var(--ds-color-neutral-text-subtle);
+    font-size: var(--ds-size-6);
+  }
+}
+
+.note {
+  color: var(--ds-color-neutral-text-subtle);
+  font-style: italic;
+}
+
+// Use subgrid to align section headings and body text with the highlights.
+@container (min-width: 50rem) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .lead {
+    grid-column: span 2;
+  }
+
+  .highlights,
+  .section {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  .section {
+    align-items: baseline;
+  }
+
+  .sectionBody {
+    grid-column: span 2;
+  }
+
+  .highlight {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ds-size-2);
+  }
+
+  .highlightIcon {
+    grid-row: auto;
+    margin-bottom: var(--ds-size-2);
+  }
+}

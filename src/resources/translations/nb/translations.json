@@ -341,6 +341,77 @@
     "privacy": "Personvernerklæring",
     "accessibility": "Tilgjengelighetserklæring"
   },
+  "about": {
+    "title": "Om eInnsyn",
+    "lead": "Velkommen til eInnsyn – en søketjeneste for alle som leter etter informasjon fra offentlig sektor. Leter du etter et offentlig dokument? Vårt mål er å gjøre det lettere å finne – for deg og alle innbyggerne i Norge.",
+    "search": {
+      "title": "Søk i postjournaler og møter",
+      "text": "Her finner du postjournaler fra statlige, kommunale og fylkeskommunale virksomheter, og informasjon om møter i politiske utvalg. Du kan søke fritt, uten å logge inn."
+    },
+    "order": {
+      "title": "Bestill innsyn",
+      "text": "Er et dokument ikke publisert i fulltekst, kan du bestille innsyn – gratis og uten å opprette konto. Virksomheten som har dokumentet, behandler innsynskravet og svarer deg på e-post."
+    },
+    "shared": {
+      "title": "Felles innsynsløsning",
+      "text": "eInnsyn er en felles innsynsløsning for stat, kommuner og fylkeskommuner. Løsningen skal bidra til mer åpenhet i forvaltningen og gjøre det lettere å finne informasjon om offentlig saksbehandling."
+    },
+    "contact": {
+      "title": "Kontakt oss",
+      "text": "Har du spørsmål om eInnsyn, har du funnet en feil, eller har du forslag til forbedringer? Ta kontakt med brukerstøtten i Digitaliseringsdirektoratet (Digdir). Jo mer du forteller om hva du prøvde å gjøre og hva som skjedde, jo lettere er det for oss å hjelpe.",
+      "caseQuestions": "Spørsmål om en sak, et dokument eller et innsynskrav må du rette til virksomheten som har dokumentet."
+    },
+    "organizations": {
+      "title": "Registrer virksomheten din i eInnsyn",
+      "text": "Statlige virksomheter, kommuner og fylkeskommuner kan publisere postjournaler og møtedokumenter i eInnsyn. Etter digitaliseringsrundskrivet bør de aller fleste statlige virksomheter gjøre postjournalene sine tilgjengelige i eInnsyn, og bruk av eInnsyn er anbefalt for kommuner og fylkeskommuner.",
+      "getStarted": "Se hva virksomheten din må gjøre for å komme i gang"
+    }
+  },
+  "privacy": {
+    "title": "Personvernerklæring",
+    "lead": "Du kan søke og lese i eInnsyn uten å logge inn og uten å oppgi noe om deg selv. Her forklarer vi hvilke personopplysninger vi behandler når du bestiller innsyn eller har en brukerkonto, og hvilke rettigheter du har.",
+    "email": {
+      "title": "Bare e-postadressen din",
+      "text": "Vi ber aldri om annet enn e-postadressen din, og et passord hvis du lager en brukerkonto."
+    },
+    "tracking": {
+      "title": "Ingen sporing",
+      "text": "Vi bruker ikke verktøy for statistikk eller analyse som kan spore deg. Informasjonskapsler bruker vi bare til innlogging og innstillingene dine."
+    },
+    "control": {
+      "title": "Du bestemmer",
+      "text": "Du kan endre e-postadressen din eller slette brukerkontoen din når du vil, på profilsiden."
+    },
+    "responsible": {
+      "title": "Hvem som er ansvarlig",
+      "text": "Digitaliseringsdirektoratet (Digdir) driver eInnsyn og er ansvarlig for opplysningene du gir oss når du bestiller innsyn eller lager en brukerkonto.",
+      "publishers": "Finner du opplysninger om deg selv i en postjournal eller et dokument, må du kontakte virksomheten som har publisert dem."
+    },
+    "order": {
+      "title": "Når du bestiller innsyn",
+      "text": "Når du bestiller innsyn, ber vi bare om e-postadressen din. Er du ikke logget inn, får du først en e-post med en lenke der du bekrefter at adressen er din.",
+      "agency": "Bestillingen går til virksomheten som har dokumentene. Virksomheten får e-postadressen din og en liste over dokumentene du har bestilt, og svarer deg på e-post."
+    },
+    "account": {
+      "title": "Når du har brukerkonto",
+      "text": "Lager du en brukerkonto, lagrer vi e-postadressen din og et passord som ingen kan lese, heller ikke vi. Vi lagrer også innsynskravene du sender mens du er logget inn, og søkene og sakene du lagrer.",
+      "email": "Det er denne e-postadressen virksomhetene svarer deg på, og dit vi sender varsler hvis du har bedt om å bli varslet om nye treff.",
+      "delete": "Du kan endre e-postadressen og passordet eller slette kontoen på profilsiden. Sletter du kontoen, sletter vi også innsynskravene, søkene og sakene dine."
+    },
+    "cookies": {
+      "title": "Informasjonskapsler",
+      "text": "Vi bruker bare informasjonskapsler som eInnsyn trenger for å virke:",
+      "login": "Innlogging – holder deg innlogget, og slettes når du logger ut eller innloggingen går ut.",
+      "settings": "Innstillinger – lagres i ett år hvis du endrer språk, fargevalg eller om du vil forbli innlogget.",
+      "noTracking": "Vi bruker ikke informasjonskapsler til statistikk, analyse eller markedsføring. Informasjonskapsler som trengs for at nettstedet skal virke, krever ikke samtykke, så vi spør deg ikke om det."
+    },
+    "rights": {
+      "title": "Rettighetene dine",
+      "text": "Du har rett til å få vite hvilke opplysninger vi har om deg, og til å få dem rettet eller slettet. Kontakt personvernombudet i Digdir. Du får svar innen 30 dager, og det koster ingenting.",
+      "complaint": "Mener du at vi behandler personopplysninger i strid med regelverket, kan du klage til Datatilsynet.",
+      "datatilsynet": "Datatilsynet"
+    }
+  },
   "bruker": {
     "title": "Mitt eInnsyn",
     "accessRequests": "Innsynskrav",
