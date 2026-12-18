@@ -326,10 +326,10 @@
   },
   "footer": {
     "ariaLabel": "Lenkjer i botntekst",
+    "home": "eInnsyn",
     "about": "Om eInnsyn",
     "privacy": "Personvernerklæring",
-    "accessibility": "Tilgjengelegheitserklæring",
-    "github": "eInnsyn på Github"
+    "accessibility": "Tilgjengelegheitserklæring"
   },
   "about": {
     "title": "Om eInnsyn",
