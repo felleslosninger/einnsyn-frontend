@@ -326,10 +326,10 @@
   },
   "footer": {
     "ariaLabel": "Liŋkkat vuoldečállosis",
+    "home": "eInnsyn",
     "about": "eInnsyn birra",
     "privacy": "Personsuodjalusjulggaštus",
-    "accessibility": "Gievrrasvuođajulggaštus",
-    "github": "eInnsyn Githubas"
+    "accessibility": "Gievrrasvuođajulggaštus"
   },
   "bruker": {
     "title": "Mu eInnsyn",

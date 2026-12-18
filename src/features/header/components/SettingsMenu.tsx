@@ -159,7 +159,12 @@ export function Dropdown({
   return (
     <div className="header-dropdown">
       {buttonWithClickHandler}
-      <EinPopup anchorRef={buttonRef} open={open} setOpen={setOpen}>
+      <EinPopup
+        anchorRef={buttonRef}
+        open={open}
+        setOpen={setOpen}
+        preferredPosition={['aboveRight', 'belowRight']}
+      >
         {children}
       </EinPopup>
     </div>

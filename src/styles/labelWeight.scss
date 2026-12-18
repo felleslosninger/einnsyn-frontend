@@ -1,0 +1,14 @@
+// A hidden copy of data-label reserves space for the active weight.
+@mixin reserve-weight($weight) {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+
+  &::after {
+    content: attr(data-label);
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: $weight;
+  }
+}

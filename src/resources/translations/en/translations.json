@@ -341,10 +341,10 @@
   },
   "footer": {
     "ariaLabel": "Footer links",
+    "home": "eInnsyn",
     "about": "About eInnsyn",
     "privacy": "Privacy Policy",
-    "accessibility": "Accessibility Statement",
-    "github": "eInnsyn on Github"
+    "accessibility": "Accessibility Statement"
   },
   "bruker": {
     "title": "My eInnsyn",

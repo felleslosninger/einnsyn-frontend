@@ -1,4 +1,5 @@
 @use '../../styles/effects.scss' as fx;
+@use '../../styles/labelWeight.scss' as labelWeight;
 
 .footer {
   // Sticky, not fixed: it keeps its place at the end of the page, so showing or
@@ -12,6 +13,8 @@
   // The header's timing: slow to collapse, quick to come back
   transition: bottom 0.4s fx.$easeInOutQuart;
 
+  // Serifs distinguish the capital I in eInnsyn from a lowercase l.
+  font-feature-settings: 'cv08' 1;
   background: var(--ds-color-neutral-background-tinted);
   border-top: 1px solid var(--ds-color-neutral-border-subtle);
 
@@ -50,12 +53,22 @@
   }
 }
 
-.githubLink:global(.ein-link) {
+.label {
+  @include labelWeight.reserve-weight(var(--ds-font-weight-semibold));
+}
+
+// Designsystemet's vertical-align: middle places icons too low.
+.iconLink:global(.ein-link) {
   display: inline-flex;
   align-items: center;
 }
 
-.githubIcon {
-  height: 1.7em;
-  width: 1.7em;
+// The gap is 40% of the D's width minus the e's left side bearing.
+.iconLink:global(.ds-link) > .logoMark {
+  margin-inline-end: calc(0.36 * var(--ds-icon-size));
+}
+
+// Keep the logo's weight when the link is active.
+.logoActive:global(.ein-link) {
+  color: var(--ds-color-neutral-text-default);
 }
