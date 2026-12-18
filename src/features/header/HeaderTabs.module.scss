@@ -1,5 +1,6 @@
 @use '../../styles/effects.scss' as fx;
 @use '../../styles/headerRow.scss' as headerRow;
+@use '../../styles/labelWeight.scss' as labelWeight;
 
 $padding-inline: var(--ds-size-4);
 $active-weight: var(--ds-font-weight-semibold);
@@ -36,20 +37,8 @@ $underline-color: color-mix(in oklab,
   }
 }
 
-// We render an invisible "active"-version of the label in :after, so that each
-// tab get the same width when it's active and inactive.
 .label {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-
-  &::after {
-    content: attr(data-label);
-    height: 0;
-    overflow: hidden;
-    visibility: hidden;
-    font-weight: $active-weight;
-  }
+  @include labelWeight.reserve-weight($active-weight);
 }
 
 // One underline for the row, so it can slide between tabs.

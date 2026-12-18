@@ -1,6 +1,8 @@
 'use client';
 
+import { ExternalLinkIcon } from '@navikt/aksel-icons';
 import { useEffect, useRef } from 'react';
+import DigdirIcon from '~/components/DigdirIcon';
 import { EinLink } from '~/components/EinLink/EinLink';
 import { useNavigation } from '~/components/NavigationProvider/NavigationProvider';
 import SettingsMenu from '~/features/header/components/SettingsMenu';
@@ -48,10 +50,6 @@ export default function Footer() {
     };
   }, []);
 
-  const getLinkClassName = (route: Route) => {
-    return cn('ein-link', { active: !!matchExactPath(pathname, route) });
-  };
-
   return (
     <footer
       className={cn(styles.footer, { [styles.revealed]: revealed })}
@@ -61,51 +59,49 @@ export default function Footer() {
       <div className="container-wrapper">
         <div className="container">
           <nav aria-label={t('footer.ariaLabel')}>
-            <SettingsMenu />
             <EinLink
               data-color="neutral"
-              href={toLocalizedPath(languageCode, '/about')}
-              className={getLinkClassName('/about')}
+              href={toLocalizedPath(languageCode, '/')}
+              className={cn(styles.iconLink, {
+                [styles.logoActive]: !!matchExactPath(pathname, '/'),
+              })}
             >
-              {t('footer.about')}
+              <DigdirIcon aria-hidden="true" className={styles.logoMark} />
+              <span>{t('footer.home')}</span>
             </EinLink>
-            <EinLink
-              data-color="neutral"
-              href={toLocalizedPath(languageCode, '/privacy')}
-              className={getLinkClassName('/privacy')}
-            >
-              {t('footer.privacy')}
-            </EinLink>
+            <FooterLink route="/about">{t('footer.about')}</FooterLink>
+            <FooterLink route="/privacy">{t('footer.privacy')}</FooterLink>
             <EinLink
               data-color="neutral"
               target="_blank"
+              className={styles.iconLink}
               href="https://uustatus.no/nn/erklaringer/publisert/cb130c88-7d7f-4c55-b3a4-7363518b38cc"
             >
-              {t('footer.accessibility')}
+              <span>{t('footer.accessibility')}</span>
+              <ExternalLinkIcon aria-hidden="true" />
             </EinLink>
           </nav>
         </div>
         <div className="container-post">
-          <EinLink
-            href="https://github.com/felleslosninger/einnsyn-backend"
-            data-color="neutral"
-            target="_blank"
-            rel="noopener noreferrer"
-            title={t('footer.github')}
-            className={styles.githubLink}
-          >
-            <svg
-              className={styles.githubIcon}
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-            >
-              <title>{t('footer.github')}</title>
-              <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-            </svg>
-          </EinLink>
+          <SettingsMenu />
         </div>
       </div>
     </footer>
+  );
+}
+
+function FooterLink({ route, children }: { route: Route; children: string }) {
+  const languageCode = useLanguageCode();
+  const { pathname } = useNavigation();
+  return (
+    <EinLink
+      data-color="neutral"
+      href={toLocalizedPath(languageCode, route)}
+      className={cn({ active: !!matchExactPath(pathname, route) })}
+    >
+      <span className={styles.label} data-label={children}>
+        {children}
+      </span>
+    </EinLink>
   );
 }
