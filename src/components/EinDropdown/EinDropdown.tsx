@@ -86,11 +86,12 @@ export default function EinDropdown({
       }
     };
 
-    // Add event listener to document during capture phase
-    document.addEventListener('click', handleClick, true);
+    // Bubble phase: closing unmounts the content, so React's handlers on the
+    // clicked element (e.g. EinLink) must run first.
+    document.addEventListener('click', handleClick);
 
     return () => {
-      document.removeEventListener('click', handleClick, true);
+      document.removeEventListener('click', handleClick);
     };
   }, [isOpen, closeOnItemClick]);
 

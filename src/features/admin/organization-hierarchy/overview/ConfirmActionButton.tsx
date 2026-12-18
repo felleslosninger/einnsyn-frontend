@@ -28,6 +28,7 @@ export default function ConfirmActionButton({
   icon: Icon,
   label,
   color,
+  fullWidth = true,
   title,
   pendingLabel = label,
   errorMessage,
@@ -40,6 +41,7 @@ export default function ConfirmActionButton({
   /** On the button, and on the one that confirms. */
   label: string;
   color?: 'danger';
+  fullWidth?: boolean;
   /** The question the dialog asks. */
   title: string;
   /** On the confirming button while the change is made. */
@@ -90,7 +92,7 @@ export default function ConfirmActionButton({
         variant="secondary"
         data-color={color}
         data-size="sm"
-        fullWidth
+        fullWidth={fullWidth}
         onClick={handleOpen}
       >
         <Icon aria-hidden="true" focusable="false" />

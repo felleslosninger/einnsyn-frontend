@@ -26,8 +26,35 @@ $kindGap: var(--ds-size-3);
 }
 
 @include mq.small-and-medium {
+  .sidebarHidden {
+    .sidebar {
+      display: none;
+    }
+
+    .content {
+      margin-top: 0;
+    }
+  }
+
   .content {
     margin-top: calc(var(--ein-horizontal-spacing) * 2);
+  }
+}
+
+// The columns swap, but the sidebar stays first in the markup
+@include mq.large {
+  .sidebarRight {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+
+    .sidebar {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .content {
+      grid-column: 1;
+      grid-row: 1;
+    }
   }
 }
 

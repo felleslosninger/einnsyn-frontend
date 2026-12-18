@@ -2,6 +2,7 @@
 
 import {
   Buildings3Icon,
+  LinkIcon,
   PencilIcon,
   PlusCircleIcon,
 } from '@navikt/aksel-icons';
@@ -13,10 +14,13 @@ import { KindLabel } from '~/features/entities/common/EntityKind';
 import { useLanguageCode } from '~/hooks/useLanguageCode';
 import { useTranslation } from '~/hooks/useTranslation';
 import { getName } from '~/lib/enhet/enhet';
-import { organizationEditHref, organizationNewHref } from '../../adminRoutes';
+import {
+  organizationEditHref,
+  organizationLinksHref,
+  organizationNewHref,
+} from '../../adminRoutes';
 import DeleteOrganizationButton from './DeleteOrganizationButton';
 import HideOrganizationButton from './HideOrganizationButton';
-import { OrganizationStatusTags } from './OrganizationMeta';
 import styles from './OrganizationSidebar.module.scss';
 import type { OrganizationNode } from './organizationTree';
 
@@ -57,7 +61,6 @@ export function OrganizationSidebar({
       <EntityHeader
         title={getName(enhet, languageCode)}
         headingLevel={2}
-        status={<OrganizationStatusTags enhet={enhet} />}
         meta={editable ? fields : []}
       />
       {editable && (
@@ -117,6 +120,12 @@ function OrganizationActions({
         <EinLink unstyled href={organizationNewHref(enhetId, enhet.id)}>
           <PlusCircleIcon aria-hidden="true" focusable="false" />
           {t('admin.organization.newSubUnit')}
+        </EinLink>
+      </EinButton>
+      <EinButton asChild variant="secondary" data-size="sm" fullWidth>
+        <EinLink unstyled href={organizationLinksHref(enhetId, enhet.id)}>
+          <LinkIcon aria-hidden="true" focusable="false" />
+          Tilknytninger
         </EinLink>
       </EinButton>
       <div className={styles.pair}>

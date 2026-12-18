@@ -4,12 +4,6 @@
   line-height: var(--ds-body-short-xs-line-height);
 }
 
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ds-size-2);
-}
-
 .withIcon {
   display: inline-flex;
   align-items: center;

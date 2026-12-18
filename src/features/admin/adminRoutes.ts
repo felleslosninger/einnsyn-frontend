@@ -20,5 +20,10 @@ export const organizationOverviewHref = (
 export const organizationEditHref = (enhetId: string, organizationId: string) =>
   adminHref(enhetId, `organization-hierarchy/${organizationId}`);
 
+export const organizationLinksHref = (
+  enhetId: string,
+  organizationId: string,
+) => `${organizationEditHref(enhetId, organizationId)}/links`;
+
 export const organizationNewHref = (enhetId: string, parentId: string) =>
   `${organizationEditHref(enhetId, parentId)}/new`;

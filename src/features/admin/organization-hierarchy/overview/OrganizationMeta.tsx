@@ -1,7 +1,6 @@
 'use client';
 
-import { Tag } from '@digdir/designsystemet-react';
-import { CalendarIcon, EyeSlashIcon } from '@navikt/aksel-icons';
+import { EyeSlashIcon } from '@navikt/aksel-icons';
 import { EinMetaRow } from '~/components/EinMetaRow/EinMetaRow';
 import { useLanguageCode } from '~/hooks/useLanguageCode';
 import { useTranslation } from '~/hooks/useTranslation';
@@ -33,28 +32,6 @@ export default function OrganizationMeta({ enhet }: { enhet: Enhet }) {
   );
 }
 
-/** A unit's status as tags, for where its type is shown already. */
-export function OrganizationStatusTags({ enhet }: { enhet: Enhet }) {
-  if (!enhet.skjult && !enhet.avsluttetDato) {
-    return null;
-  }
-
-  return (
-    <div className={styles.tags}>
-      {enhet.skjult && (
-        <Tag data-color="neutral" data-size="sm">
-          <Hidden />
-        </Tag>
-      )}
-      {enhet.avsluttetDato && (
-        <Tag data-color="neutral" data-size="sm">
-          <Ended date={enhet.avsluttetDato} withIcon />
-        </Tag>
-      )}
-    </div>
-  );
-}
-
 function Hidden() {
   const t = useTranslation();
 
@@ -66,19 +43,12 @@ function Hidden() {
   );
 }
 
-function Ended({
-  date,
-  withIcon = false,
-}: {
-  date: string;
-  withIcon?: boolean;
-}) {
+function Ended({ date }: { date: string }) {
   const t = useTranslation();
   const languageCode = useLanguageCode();
 
   return (
     <span className={styles.withIcon}>
-      {withIcon && <CalendarIcon aria-hidden="true" focusable="false" />}
       {t('admin.organization.avsluttetDato')} {dateFormat(date, languageCode)}
     </span>
   );

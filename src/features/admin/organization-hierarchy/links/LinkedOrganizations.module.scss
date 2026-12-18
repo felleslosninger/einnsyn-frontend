@@ -1,0 +1,31 @@
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-size-2);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-size-2);
+  padding: var(--ds-size-2) 0;
+  border-bottom: 1px solid var(--ds-color-neutral-border-subtle);
+}
+
+.name {
+  min-width: 10rem;
+}
+
+.actions {
+  display: flex;
+  margin-left: auto;
+  flex-wrap: wrap;
+  gap: var(--ds-size-2);
+}

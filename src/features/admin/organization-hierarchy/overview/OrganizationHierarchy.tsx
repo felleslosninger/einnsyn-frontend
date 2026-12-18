@@ -7,8 +7,13 @@ import {
   Search,
 } from '@digdir/designsystemet-react';
 import { useDeferredValue, useMemo, useState } from 'react';
+import EinModal, {
+  EinModalBody,
+  EinModalHeader,
+} from '~/components/EinModal/EinModal';
 import { useNavigation } from '~/components/NavigationProvider/NavigationProvider';
 import EntityPageLayout from '~/features/entities/common/EntityPageLayout';
+import useBreakpoint from '~/hooks/useBreakpoint';
 import { useLanguageCode } from '~/hooks/useLanguageCode';
 import { useTranslation } from '~/hooks/useTranslation';
 import pageStyles from '../organizationPage.module.scss';
@@ -36,6 +41,9 @@ export default function OrganizationHierarchy({
   const navigation = useNavigation();
   const [filter, setFilter] = useState('');
   const deferredFilter = useDeferredValue(filter);
+  const isLarge = useBreakpoint('LG');
+  // Where the page is too narrow for the sidebar, the unit opens in a dialog
+  const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedId, setSelectedId] = useState(
     initialSelectedId ?? root.enhet.id,
   );
@@ -64,6 +72,7 @@ export default function OrganizationHierarchy({
   };
 
   const handleDeleted = () => {
+    setDialogOpen(false);
     const parent = findParent(root, selected.enhet.id);
     // With the organisation itself gone, its pages have nothing to show
     if (!parent) {
@@ -94,6 +103,8 @@ export default function OrganizationHierarchy({
 
       <EntityPageLayout
         contentAtKind
+        sidebarSide="right"
+        hideSidebarBelowLarge
         kind={<OrganizationKind enhet={selected.enhet} />}
         sidebar={
           <OrganizationSidebar node={selected} onDeleted={handleDeleted} />
@@ -117,9 +128,19 @@ export default function OrganizationHierarchy({
           nodes={[visibleRoot]}
           search={deferredFilter}
           selectedId={selected.enhet.id}
-          onSelect={select}
+          onSelect={(id) => {
+            select(id);
+            setDialogOpen(true);
+          }}
         />
       </EntityPageLayout>
+
+      <EinModal open={dialogOpen && !isLarge} setOpen={setDialogOpen}>
+        <EinModalHeader title={t('admin.organization.label')} />
+        <EinModalBody>
+          <OrganizationSidebar node={selected} onDeleted={handleDeleted} />
+        </EinModalBody>
+      </EinModal>
     </div>
   );
 }
