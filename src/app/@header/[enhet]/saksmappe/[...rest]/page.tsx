@@ -1,4 +1,4 @@
-import { SaksmappeHeaderRow } from '~/features/entities';
+import SaksmappeHeaderRow from '~/features/entities/saksmappe/SaksmappeHeaderRow';
 
 export default async function SaksmappeHeaderSlot({
   params,

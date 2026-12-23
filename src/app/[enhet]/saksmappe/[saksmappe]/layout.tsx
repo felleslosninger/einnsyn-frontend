@@ -1,4 +1,4 @@
-import { Saksmappe } from '~/features/entities';
+import Saksmappe from '~/features/entities/saksmappe/Saksmappe';
 import { matchPath } from '~/lib/routing/pathname';
 import { getRequestPathname } from '~/lib/routing/requestPath.server';
 

@@ -1,13 +1,14 @@
 import 'server-only';
 
-import {
-  EInnsynError,
-  type Journalpost,
-  type PaginatedList,
-  type SearchParameters,
+import type {
+  Journalpost,
+  PaginatedList,
+  SearchParameters,
 } from '@digdir/einnsyn-sdk';
+import type { Metadata } from 'next';
 import { cache } from 'react';
-import { cachedApiClient } from '~/lib/api/api.server';
+import { caseDescription } from '~/features/entities/saksmappe/saksmappe.server';
+import { cachedApiClient, undefinedOnApiError } from '~/lib/api/api.server';
 
 // Everything the open journalpost needs, so a row can open without a fetch.
 export const LIST_EXPAND = [
@@ -72,12 +73,8 @@ export async function getJournalpostWindow(
   // URL param can be a slug), so fetch it first. Use the detail expand, so the
   // detail page can reuse the request-cached result.
   const active = journalpostId
-    ? await fetchJournalpostDetail(journalpostId).catch((error: unknown) => {
-        // One that fails to load leaves the list valid. Only API errors:
-        // Next's control-flow errors must propagate.
-        if (error instanceof EInnsynError) return undefined;
-        throw error;
-      })
+    ? // One that fails to load leaves the list valid
+      await fetchJournalpostDetail(journalpostId).catch(undefinedOnApiError)
     : undefined;
 
   if (!active) {
@@ -95,5 +92,35 @@ export async function getJournalpostWindow(
     items: [...before.items, active, ...after.items],
     previous: before.previous,
     next: after.next,
+  };
+}
+
+// "<journalpost> – <saksmappe>". The saksmappe comes from the journalpost's
+// expand: on a move between journalposts nothing else has fetched it.
+// offentligTittel, not the sensitive one: see generateSaksmappeMetadata.
+export async function generateJournalpostMetadata({
+  params,
+}: {
+  params: Promise<{ journalpost: string }>;
+}): Promise<Metadata> {
+  const { journalpost: journalpostId } = await params;
+  const journalpost =
+    await getJournalpost(journalpostId).catch(undefinedOnApiError);
+  if (!journalpost) return {};
+  const saksmappe =
+    typeof journalpost.saksmappe === 'object'
+      ? journalpost.saksmappe
+      : undefined;
+  return {
+    title: saksmappe
+      ? `${journalpost.offentligTittel} – ${saksmappe.offentligTittel}`
+      : journalpost.offentligTittel,
+    description: await caseDescription({
+      type: journalpost.journalposttype,
+      saksnummer: saksmappe?.saksnummer,
+      journalpostnummer: journalpost.journalpostnummer,
+      enhet: journalpost.administrativEnhetObjekt,
+      journaldato: journalpost.journaldato,
+    }),
   };
 }
