@@ -1,9 +1,9 @@
 import { Skeleton } from '@digdir/designsystemet-react';
 import { skeletonLength } from '~/lib/utils/skeletonUtils';
-import styles from './JournalpostContainer.module.scss';
+import styles from './RegistreringContent.module.scss';
 
-// Mirrors the `Field` rows in JournalpostContainer, so the placeholder has the
-// same shape as the content that replaces it.
+// Mirrors a journalpost's field rows in RegistreringContent, so the
+// placeholder has the same shape as the content that replaces it.
 const FIELD_ROWS = [
   'correspondence',
   'docDate',
@@ -11,7 +11,7 @@ const FIELD_ROWS = [
   'number',
 ] as const;
 
-export default function JournalpostContainerSkeleton() {
+export default function RegistreringContentSkeleton() {
   return (
     <article className={styles.content} aria-busy="true" aria-live="polite">
       <dl className={styles.fields}>

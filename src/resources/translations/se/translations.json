@@ -225,7 +225,8 @@
     "ascending": "Bajásdoallo",
     "descending": "Vuollásdoallo",
     "yes": "Jo",
-    "no": "Ii"
+    "no": "Ii",
+    "videoRecording": "Videobáddejupmi"
   },
   "breadcrumbs": {
     "label": "Láidestanbálggis"
@@ -270,16 +271,50 @@
       "moeteprotokoll": "Čoahkkinbeavdegirji",
       "moetebok": "Čoahkkingirji",
       "ukjent": "Dovdameahttun journalapoasta"
+    },
+    "notFound": "Journalapoasta ii gávdnon",
+    "sortOptions": {
+      "journalpostnummerDesc": "Journalapoastanummar, vuollásdoallo",
+      "journalpostnummerAsc": "Journalapoastanummar, bajásdoallo",
+      "dokumentetsDatoDesc": "Dokumeantadáhton, vuollásdoallo",
+      "dokumentetsDatoAsc": "Dokumeantadáhton, bajásdoallo",
+      "journaldatoDesc": "Journaladáhton, vuollásdoallo",
+      "journaldatoAsc": "Journaladáhton, bajásdoallo"
     }
   },
   "moetemappe": {
     "label": "Čoahkkin",
     "labelPlural": "Čoahkkimat",
-    "upcoming": "Boahtte čoahkkimat"
+    "upcoming": "Boahtte čoahkkimat",
+    "follow": "Čuovo čoahkkima",
+    "moetedato": "Čoahkkinbeaivi",
+    "moetested": "Čoahkkinbáiki",
+    "documents": "Čoahkkindokumeanttat",
+    "documentType": {
+      "innkalling": "Čoahkkingohččun",
+      "tilleggsinnkalling": "Lassečoahkkingohččun",
+      "protokoll": "Beavdegirji",
+      "other": "Eará dokumeanttat"
+    }
   },
   "moetesak": {
     "label": "Čoahkkinášši",
-    "labelPlural": "Čoahkkináššit"
+    "labelPlural": "Čoahkkináššit",
+    "labelPluralInMeeting": "Áššit čoahkkimis",
+    "notFound": "Čoahkkinášši ii gávdnon",
+    "type": {
+      "politisk": "Politihkalaš ášši",
+      "delegert": "Delegerejuvvon ášši",
+      "interpellasjon": "Interpellašuvdna",
+      "godkjenning": "Dohkkeheapmi",
+      "orientering": "Diehtojuohkinášši",
+      "referat": "Referáhttaášši",
+      "annet": "Eará"
+    },
+    "sortOptions": {
+      "moetesakssekvensnummerAsc": "Čoahkkináššinummar, bajásdoallo",
+      "moetesakssekvensnummerDesc": "Čoahkkináššinummar, vuollásdoallo"
+    }
   },
   "searchFilters": {
     "publisertDato": "Almmuhanbeassi",

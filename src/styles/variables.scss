@@ -9,3 +9,8 @@ $mediumScreenMax: $largeScreenMin - 1px;
 $minWidthMobile: 320px; // Not used for breakpoints, only as a min-width for containers
 $maxWidthDesktop: 1400px; // Not used for breakpoints, only as a max-width for containers
 
+
+// Entity kind colours: saker (saksmappe, journalpost) and møter (møtemappe,
+// møtesak). Shared by the entity dots and the entity pages' kind badges.
+$sakColor: var(--ds-color-support-color-4-base-primary);
+$moeteColor: var(--ds-color-support-color-3-base-primary);

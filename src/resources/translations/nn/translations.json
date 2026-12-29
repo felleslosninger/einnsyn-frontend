@@ -225,7 +225,8 @@
     "ascending": "Stigande",
     "descending": "Synkande",
     "yes": "Ja",
-    "no": "Nei"
+    "no": "Nei",
+    "videoRecording": "Videoopptak"
   },
   "breadcrumbs": {
     "label": "Brødsmulesti"
@@ -270,16 +271,50 @@
       "moeteprotokoll": "Møteprotokoll",
       "moetebok": "Møtebok",
       "ukjent": "Ukjend journalpost"
+    },
+    "notFound": "Fann ikkje journalposten",
+    "sortOptions": {
+      "journalpostnummerDesc": "Journalpostnummer, synkande",
+      "journalpostnummerAsc": "Journalpostnummer, stigande",
+      "dokumentetsDatoDesc": "Dokumentdato, synkande",
+      "dokumentetsDatoAsc": "Dokumentdato, stigande",
+      "journaldatoDesc": "Journaldato, synkande",
+      "journaldatoAsc": "Journaldato, stigande"
     }
   },
   "moetemappe": {
     "label": "Møte",
     "labelPlural": "Møte",
-    "upcoming": "Komande møte"
+    "upcoming": "Komande møte",
+    "follow": "Følg møtet",
+    "moetedato": "Møtedato",
+    "moetested": "Møtestad",
+    "documents": "Møtedokument",
+    "documentType": {
+      "innkalling": "Innkalling",
+      "tilleggsinnkalling": "Tilleggsinnkalling",
+      "protokoll": "Protokoll",
+      "other": "Andre dokument"
+    }
   },
   "moetesak": {
     "label": "Møtesak",
-    "labelPlural": "Møtesaker"
+    "labelPlural": "Møtesaker",
+    "labelPluralInMeeting": "Saker i møtet",
+    "notFound": "Fann ikkje møtesaka",
+    "type": {
+      "politisk": "Politisk sak",
+      "delegert": "Delegert sak",
+      "interpellasjon": "Interpellasjon",
+      "godkjenning": "Godkjenning",
+      "orientering": "Orienteringssak",
+      "referat": "Referatsak",
+      "annet": "Anna"
+    },
+    "sortOptions": {
+      "moetesakssekvensnummerAsc": "Møtesaksnummer, stigande",
+      "moetesakssekvensnummerDesc": "Møtesaksnummer, synkande"
+    }
   },
   "searchFilters": {
     "publisertDato": "Publiseringsdato",
